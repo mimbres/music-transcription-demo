@@ -105,6 +105,8 @@ footer p {max-width:100ch}
 .tracks .extended svg {grid-row:auto;width:21px;height:21px}
 .tracks .extended>span:first-of-type {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px}
 .tracks .extended .range {grid-column:3}
+.tracks button[aria-pressed=false] .elapsed {display:none}
+.elapsed b {color:var(--mint);white-space:nowrap}
 #lyrics.following {grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 0;line-height:1.5}
 #lyrics.following p {border:none;word-break:keep-all;overflow-wrap:anywhere}
 #lyrics.following .phrase {color:#f3f7ff}
@@ -216,6 +218,12 @@ footer p {max-width:100ch}
       <span><strong>Ditto · NewJeans</strong><small>Synced lyrics</small></span>
       <span class="range">0:00–1:34.5</span>
     </button>
+    <button class="extended" aria-pressed="false" data-duration="60.19">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="9" y="2" width="10" height="16" rx="5"/><path d="M5 12a9 9 0 0 0 18 0M14 21v5m-5 0h10M9 8h3m-3 4h3"/></svg>
+      <span><strong>MulTTiPop · Astra Ultra</strong><small>Full excerpt</small></span>
+      <span class="range">0.00–60.19 s</span>
+      <small class="elapsed">First audio analysis to final MIDI save · <b>9 min 18.5 s</b></small>
+    </button>
   </div>
   <section class="player" aria-label="Listen and compare">
     <div class="transport">
@@ -248,7 +256,7 @@ footer p {max-width:100ch}
     <div class="credits">
       <span><a href="https://magenta.withgoogle.com/datasets/maestro">MAESTRO</a> · Hawthorne et al. (2019) · <span title="ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--3.wav">2013 · 14_R1_2013_wav--3</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span>
       <span><a href="https://www.slakh.com/">Slakh2100</a> · Manilow et al. (2019) · Test Track02098 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
-      <span><a href="https://gclef-cmu.org/multtipop/">MulTTiPop</a> · Pruyne et al. (2026) · Test VMgJDdjWoqK · Audio excerpt shared with permission</span>
+      <span><a href="https://gclef-cmu.org/multtipop/">MulTTiPop</a> · Pruyne et al. (2026) · VMgJDdjWoqK (10 s) and nJmBk-XXgAV (60.19 s) · Audio excerpts shared with permission</span>
       <span><a href="https://zenodo.org/records/18656623">RWC-Pop</a> · Goto et al. (2002) · RWC-MDB-P-2001-M02, track 5 · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></span>
       <span><a href="https://www.youtube.com/watch?v=mw5VIEIvuMI&amp;t=103s">Speechless</a> · YouTube · 1:43–1:53 · Audio excerpt shared with permission</span>
       <span><a href="https://www.youtube.com/watch?v=NHyb2IheqP0&amp;t=85s">K/DA Medley</a> · YouTube · 1:25.7–1:35.7 · Audio excerpt shared with permission</span>
@@ -265,7 +273,7 @@ const choices = [...document.querySelectorAll('.choice button')];
 const editor = $('#editor'), canvas = $('canvas'), ctx = canvas.getContext('2d');
 const cursor = $('#cursor'), tip = $('#tip'), play = $('#play'), loop = $('#loop');
 const lyrics = $('#lyrics'), overviewCursor = $('#overviewCursor');
-const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw'];
+const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw','MulTTiPop_nJmBk-XXgAV'];
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
 const instruments = [{0:'Piano'},{0:'Guitar',1:'Bass',9:'Drums'},pop,pop];
 const colours = {
@@ -286,7 +294,7 @@ const pitchName = p => ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B�
 const pageSize=10;
 let duration=10, pageStart=0, pageLength=10, waveformEnd, roll;
 // Keep the same playback gain on both sides of each comparison.
-const levels = [10 ** (6.7/20), 1, 1, 1, 1, 1, 1];
+const levels = [10 ** (6.7/20), 1, 1, 1, 1, 1, 1, 1];
 let selected=0, source=0, data=null, audio, voices=[], offset=0, origin=0, frame, looping=false;
 let axis, span, boxes=[], sequence=0;
 
@@ -409,7 +417,9 @@ function position() {
   return looping ? t%duration : Math.min(t,duration);
 }
 function pageAt(t) {
-  return Math.min(Math.floor(t/pageSize),Math.ceil(duration/pageSize)-1)*pageSize;
+  // Keep a subsecond tail on the preceding page.
+  const lastStart=Math.max(0,Math.floor((duration-1)/pageSize)*pageSize);
+  return Math.min(Math.floor(t/pageSize)*pageSize,lastStart);
 }
 function paintCursor(t) {
   highlight(t);
@@ -503,7 +513,7 @@ function draw() {
   if(!data) return;
   const t=position(), extended=duration>pageSize;
   pageStart=pageAt(t);
-  pageLength=Math.min(pageSize,duration-pageStart);
+  pageLength=pageStart===pageAt(duration)?duration-pageStart:pageSize;
   const small=w<550, top=30;
   waveformEnd=(small?100:119)-(extended?14:0);
   roll=waveformEnd+(extended?top:0);
@@ -567,15 +577,19 @@ function draw() {
   rect(0,roll,w,1,'#40516c');
   rect(0,top,w,1,'#344154');
   const ruler=extended?waveformEnd:0;
-  for(let q=0;q<=pageLength*4;q++) {
-    const x=Math.round(xAt(pageStart+q/4)), last=q===pageLength*4, major=q%4===0 || last;
+  const ticks=Math.ceil(pageLength*4);
+  for(let q=0;q<=ticks;q++) {
+    const last=q===ticks, elapsed=last?pageLength:q/4;
+    const x=Math.round(xAt(pageStart+elapsed)), major=q%4===0 || last;
     if(major || !small || q%2===0){
       rect(x,ruler+top-(major?6:3),1,major?6:3,'#66768f');
       rect(x,ruler+top,1,h-ruler-top,major?'#93a9cc36':'#93a9cc10');
     }
-    const gap=span*(1-q/(pageLength*4));
+    const gap=span*(1-elapsed/pageLength);
     if(last || (major && (!small || q%8===0) && (!extended || gap>31))) {
-      label((pageStart+q/4)+'s',x,ruler+13,'center');
+      const text=Number((pageStart+elapsed).toFixed(2))+'s';
+      const labelX=last?Math.min(x,w-ctx.measureText(text).width/2-4):x;
+      label(text,labelX,ruler+13,'center');
     }
   }
 
