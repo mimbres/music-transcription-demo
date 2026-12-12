@@ -46,7 +46,7 @@ a {color:inherit;text-underline-offset:3px}
   border-color:var(--border);background:var(--panel);border-radius:14px;
 }
 .tracks svg {width:21px;height:21px;stroke-width:1.7}
-.tracks button>span:first-of-type {display:contents}
+.tracks>button>span:first-of-type {display:contents}
 .tracks button:hover {border-color:#647491}
 .tracks button[aria-pressed=true] {border-color:#56c7af;background:linear-gradient(110deg,#183837,#14272c);color:var(--mint)}
 .tracks strong {font-size:1rem;color:#f6f9fe;display:block}
@@ -106,11 +106,20 @@ footer p {max-width:100ch}
 .tracks .extended>span:first-of-type {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px}
 .tracks .extended .range {grid-column:3}
 .comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
-.comparison p {grid-column:1/-1;display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:4px 2px 0}
-.comparison button {grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:10px 14px}
+#compareTitle {grid-column:1/-1;display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:4px 2px 0}
+.tracks .comparison button {grid-template-columns:1fr auto;align-items:center;gap:1px 10px;padding:10px 14px}
 .comparison button small {grid-column:1}
-.comparison .elapsed {grid-area:1/2/3/3;white-space:nowrap;color:#d8e4fa;font:600 1rem var(--mono)}
-.comparison [aria-pressed=true] .elapsed {color:var(--mint)}
+.comparison .elapsed {grid-area:1/2/3/3;white-space:nowrap;font:600 1rem var(--mono)}
+.comparison .scores {grid-column:1/-1;display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;
+  border-top:1px solid #ffffff20;margin-top:7px;padding-top:7px}
+.scores span {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 9px;color:#bcc9dc;font-size:.86rem;font-weight:450}
+.scores b {font:600 1rem var(--mono)}
+.comparison b {color:#e0e9f9}
+.comparison [aria-pressed=true] b {color:var(--mint)}
+.comparison details {grid-column:1/-1;color:var(--muted);font-size:.875rem;margin:0 2px}
+.comparison summary {cursor:pointer;color:#c4d2e9}
+.comparison details p {max-width:96ch;margin-top:6px}
+.comparison a {color:var(--blue)}
 #lyrics.following {grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 0;line-height:1.5}
 #lyrics.following p {border:none;word-break:keep-all;overflow-wrap:anywhere}
 #lyrics.following .phrase {color:#f3f7ff}
@@ -121,11 +130,13 @@ footer p {max-width:100ch}
   .tracks {grid-template-columns:repeat(3,minmax(0,1fr))}
   .tracks button {grid-template-columns:auto 1fr;padding:9px 13px;gap:3px 12px}
   .tracks svg {grid-row:1/3;width:26px;height:26px}
-  .tracks button>span:first-of-type {display:block}
+  .tracks>button>span:first-of-type {display:block}
   .tracks .range {grid-column:2}
 }
 @media(max-width:950px) {
   .credits {grid-template-columns:1fr}
+  .comparison .scores {display:grid;justify-content:stretch}
+  .scores span {justify-content:space-between}
 }
 @media(max-width:820px) {
   .keyboard {display:none}
@@ -153,9 +164,10 @@ footer p {max-width:100ch}
   .tracks small {font-size:.8rem}
   .tracks .range {font-size:.77rem}
   .comparison {gap:7px}
-  .comparison button {grid-template-columns:1fr;padding:9px;align-content:start}
+  .tracks .comparison button {grid-template-columns:1fr;padding:9px;align-content:start}
   .comparison .elapsed {grid-area:auto;margin-top:4px;font-size:.875rem}
   .comparison button strong {font-size:.93rem}
+  .scores span {display:grid;gap:1px;font-size:.8rem}
   .transport {gap:11px}
   .cluster,.choice {width:100%}
   .choice button {flex:1;min-height:38px;padding:0 4px}
@@ -176,6 +188,9 @@ footer p {max-width:100ch}
   .cluster {gap:1px}
   .choice button {font-size:.875rem}
   .choice svg {width:16px}
+}
+@media(max-width:360px) {
+  .comparison button small {min-height:3em}
 }
 </style>
 </head>
@@ -228,14 +243,15 @@ footer p {max-width:100ch}
     </button>
     <div class="comparison" role="group" aria-labelledby="compareTitle" data-audio="MulTTiPop_nJmBk-XXgAV" data-duration="60.19">
       <p id="compareTitle"><strong>MulTTiPop · 60.19 s</strong><small>Time from first audio analysis to final MIDI save</small></p>
-      <button aria-pressed="false">
-        <strong>Astra Ultra</strong><small>Vocal line · Flute</small>
-        <b class="elapsed">9 min 18.5 s</b>
-      </button>
-      <button aria-pressed="false">
-        <strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small>
-        <b class="elapsed">11 min 39.1 s</b>
-      </button>
+      <button aria-pressed="false" data-model="Astra Ultra"><strong>Astra Ultra</strong><small>Vocal line · Flute</small></button>
+      <button aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
+      <details>
+        <summary>Scoring · 3 reference tracks, 366 notes</summary>
+        <p>Both transcriptions cover six parts. The MulTTiPop reference has a soloist and two backing parts. Any extra notes count as false positives, even if you can hear them in the mix.</p>
+        <p>We used the MulTTiPop preset <code>mt3_midi_plus</code> from YourMT3. For this song, we treated the reference Soloist and both vocal lines as Singing Voice regardless of the instruments used for playback.</p>
+        <p>Multi onset F1 requires the same instrument group and pitch, with starts within 50 ms. Multi onset-offset F1 also checks that endings agree within 50 ms or 20% of the reference note’s duration, whichever is greater.</p>
+        <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes and all 829 Extra High notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
+      </details>
     </div>
   </div>
   <section class="player" aria-label="Listen and compare">
@@ -265,7 +281,7 @@ footer p {max-width:100ch}
     </div>
   </section>
   <footer>
-    <p>Each transcription combines listening by ear with custom analysis of frequencies and note onsets. No reference MIDI, isolated tracks or other transcription models were used. Instrument assignments are estimates. MIDI instruments play the vocal lines. For Speechless, K/DA Medley and Ditto, the lyrics and pitch bends come directly from the MIDI files.</p>
+    <p>Each transcription combines listening by ear with custom analysis of frequencies and note onsets. We used only the original audio for transcription, without isolated tracks or other transcription models. We consulted the reference MIDI for scoring once both transcriptions of the 60.19-second MulTTiPop excerpt were complete. Instrument assignments are estimates. MIDI instruments play the vocal lines. For Speechless, K/DA Medley and Ditto, the lyrics and pitch bends come directly from the MIDI files.</p>
     <div class="credits">
       <span><a href="https://magenta.withgoogle.com/datasets/maestro">MAESTRO</a> · Hawthorne et al. (2019) · <span title="ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--3.wav">2013 · 14_R1_2013_wav--3</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span>
       <span><a href="https://www.slakh.com/">Slakh2100</a> · Manilow et al. (2019) · Test Track02098 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
@@ -278,6 +294,20 @@ footer p {max-width:100ch}
     </div>
   </footer>
 </main>
+<script type="application/json" id="results">
+{
+  "Astra Ultra": {
+    "seconds": 558.4944,
+    "multi_onset_f": 0.31123388581952116,
+    "multi_f": 0.09208103130755065
+  },
+  "Astra Extra High": {
+    "seconds": 699.143899625,
+    "multi_onset_f": 0.34644351464435147,
+    "multi_f": 0.16736401673640167
+  }
+}
+</script>
 <script>
 'use strict';
 const $ = selector => document.querySelector(selector);
@@ -287,6 +317,18 @@ const editor = $('#editor'), canvas = $('canvas'), ctx = canvas.getContext('2d')
 const cursor = $('#cursor'), tip = $('#tip'), play = $('#play'), loop = $('#loop');
 const lyrics = $('#lyrics'), overviewCursor = $('#overviewCursor');
 const excerpt = $('.comparison').dataset.audio;
+const results = JSON.parse($('#results').textContent);
+const percent = value => (value*100).toFixed(2)+'%';
+for(const button of document.querySelectorAll('.comparison button')) {
+  const {seconds,multi_onset_f,multi_f} = results[button.dataset.model];
+  const tenths = Math.round(seconds*10);
+  button.insertAdjacentHTML('beforeend',`
+    <b class="elapsed">${Math.floor(tenths/600)} min ${(tenths%600/10).toFixed(1)} s</b>
+    <span class="scores">
+      <span>Multi onset F1 <b>${percent(multi_onset_f)}</b></span>
+      <span>Multi onset-offset F1 <b>${percent(multi_f)}</b></span>
+    </span>`);
+}
 const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high'];
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
 const instruments = [{0:'Piano'},{0:'Guitar',1:'Bass',9:'Drums'},pop,pop];
@@ -715,7 +757,7 @@ editor.onclick=event=>{
 document.addEventListener('keydown',event=>{
   if(event.ctrlKey || event.altKey || event.metaKey) return;
   const key=event.key.toLowerCase();
-  if(key===' ' && !event.target.closest('a')) {
+  if(key===' ' && !event.target.closest('a, summary')) {
     event.preventDefault();
     if(!event.repeat) play.click();
   } else if(key==='a' || key==='b') selectSource(key==='a'?0:1);
