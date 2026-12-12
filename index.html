@@ -105,8 +105,12 @@ footer p {max-width:100ch}
 .tracks .extended svg {grid-row:auto;width:21px;height:21px}
 .tracks .extended>span:first-of-type {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px}
 .tracks .extended .range {grid-column:3}
-.tracks button[aria-pressed=false] .elapsed {display:none}
-.elapsed b {color:var(--mint);white-space:nowrap}
+.comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.comparison p {grid-column:1/-1;display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:4px 2px 0}
+.comparison button {grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:10px 14px}
+.comparison button small {grid-column:1}
+.comparison .elapsed {grid-area:1/2/3/3;white-space:nowrap;color:#d8e4fa;font:600 1rem var(--mono)}
+.comparison [aria-pressed=true] .elapsed {color:var(--mint)}
 #lyrics.following {grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 0;line-height:1.5}
 #lyrics.following p {border:none;word-break:keep-all;overflow-wrap:anywhere}
 #lyrics.following .phrase {color:#f3f7ff}
@@ -148,6 +152,10 @@ footer p {max-width:100ch}
   .tracks strong {font-size:1rem}
   .tracks small {font-size:.8rem}
   .tracks .range {font-size:.77rem}
+  .comparison {gap:7px}
+  .comparison button {grid-template-columns:1fr;padding:9px;align-content:start}
+  .comparison .elapsed {grid-area:auto;margin-top:4px;font-size:.875rem}
+  .comparison button strong {font-size:.93rem}
   .transport {gap:11px}
   .cluster,.choice {width:100%}
   .choice button {flex:1;min-height:38px;padding:0 4px}
@@ -218,12 +226,17 @@ footer p {max-width:100ch}
       <span><strong>Ditto · NewJeans</strong><small>Synced lyrics</small></span>
       <span class="range">0:00–1:34.5</span>
     </button>
-    <button class="extended" aria-pressed="false" data-duration="60.19">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="9" y="2" width="10" height="16" rx="5"/><path d="M5 12a9 9 0 0 0 18 0M14 21v5m-5 0h10M9 8h3m-3 4h3"/></svg>
-      <span><strong>MulTTiPop · Astra Ultra</strong><small>Full excerpt</small></span>
-      <span class="range">0.00–60.19 s</span>
-      <small class="elapsed">First audio analysis to final MIDI save · <b>9 min 18.5 s</b></small>
-    </button>
+    <div class="comparison" role="group" aria-labelledby="compareTitle" data-audio="MulTTiPop_nJmBk-XXgAV" data-duration="60.19">
+      <p id="compareTitle"><strong>MulTTiPop · 60.19 s</strong><small>Time from first audio analysis to final MIDI save</small></p>
+      <button aria-pressed="false">
+        <strong>Astra Ultra</strong><small>Vocal line · Flute</small>
+        <b class="elapsed">9 min 18.5 s</b>
+      </button>
+      <button aria-pressed="false">
+        <strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small>
+        <b class="elapsed">11 min 39.1 s</b>
+      </button>
+    </div>
   </div>
   <section class="player" aria-label="Listen and compare">
     <div class="transport">
@@ -273,16 +286,18 @@ const choices = [...document.querySelectorAll('.choice button')];
 const editor = $('#editor'), canvas = $('canvas'), ctx = canvas.getContext('2d');
 const cursor = $('#cursor'), tip = $('#tip'), play = $('#play'), loop = $('#loop');
 const lyrics = $('#lyrics'), overviewCursor = $('#overviewCursor');
-const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw','MulTTiPop_nJmBk-XXgAV'];
+const excerpt = $('.comparison').dataset.audio;
+const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high'];
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
 const instruments = [{0:'Piano'},{0:'Guitar',1:'Bass',9:'Drums'},pop,pop];
 const colours = {
   Piano:'#65e6c3', Guitar:'#65e6c3', Bass:'#82b2ff', Drums:'#ffbd6c',
   'Vocal melody':'#ff849d', Keys:'#c3a4ff', 'Backing vocals':'#f2a4f6', Strings:'#e2ed78',
-  'Upper strings':'#59dcff', 'Synth bass':'#82b2ff', 'Synth chords':'#c3a4ff', 'Rising synth':'#65e6c3'
+  'Upper strings':'#59dcff', 'Synth bass':'#82b2ff', 'Synth chords':'#c3a4ff', 'Rising synth':'#65e6c3',
+  'Lead Vocal':'#ff849d', 'Double Bass':'#82b2ff', 'Acoustic Guitar':'#65e6c3', Violin:'#59dcff'
 };
 function noteColour(part) {
-  if(part==='Piano' && data.parts[5]==='Guitar') return colours.Keys;
+  if(part==='Piano' && (data.parts[5]==='Guitar' || data.parts[5]==='Acoustic Guitar')) return colours.Keys;
   if(part==='Keys' && data.parts[2]==='Synth chords') return colours.Guitar;
   return colours[part];
 }
@@ -294,7 +309,7 @@ const pitchName = p => ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B�
 const pageSize=10;
 let duration=10, pageStart=0, pageLength=10, waveformEnd, roll;
 // Keep the same playback gain on both sides of each comparison.
-const levels = [10 ** (6.7/20), 1, 1, 1, 1, 1, 1, 1];
+const levels = tracks.map((_,i)=>i===0?10 ** (6.7/20):1);
 let selected=0, source=0, data=null, audio, voices=[], offset=0, origin=0, frame, looping=false;
 let axis, span, boxes=[], sequence=0;
 
@@ -716,10 +731,14 @@ document.addEventListener('keydown',event=>{
 new ResizeObserver(draw).observe(editor);
 async function loadTrack(i) {
   const id=++sequence;
-  pauseAt(0);
+  const comparison=tracks[i].closest('.comparison');
+  const sameClip=comparison && comparison.contains(tracks[selected]) && i!==selected;
+  const resume=sameClip && voices.length>0;
+  const sharedAudio=sameClip && data?.buffers[0];
+  pauseAt(sameClip ? position() : 0);
   selected=i;
   data=null;
-  duration=Number(tracks[i].dataset.duration || 10);
+  duration=Number(comparison?.dataset.duration || tracks[i].dataset.duration || 10);
   const clipLength=duration;
   editor.classList.toggle('extended',duration>pageSize);
   editor.setAttribute('aria-valuemax',duration);
@@ -735,19 +754,19 @@ async function loadTrack(i) {
   draw();
   try {
     audio??=new (window.AudioContext || window.webkitAudioContext)();
-    async function read(suffix) {
-      const response=await fetch(files[i]+suffix);
+    async function read(suffix,base=files[i]) {
+      const response=await fetch(base+suffix);
       if(!response.ok) throw Error('Missing excerpt');
       return response.arrayBuffer();
     }
     const [original,midi,{notes,cues,parts}]=await Promise.all([
-      read('.wav').then(b=>audio.decodeAudioData(b)),
+      sharedAudio || read('.wav',comparison?.dataset.audio).then(b=>audio.decodeAudioData(b)),
       read('-midi.wav').then(b=>audio.decodeAudioData(b)),
       read('.mid').then(bytes=>notesFromMidi(bytes,clipLength))
     ]);
     if(sequence!==id) return;
     // Smooth the clip boundary for looping without changing the downloaded MIDI.
-    for(const buffer of [original,midi]) {
+    for(const buffer of sharedAudio ? [midi] : [original,midi]) {
       const edge=Math.ceil(buffer.sampleRate*.006);
       for(let channel=0;channel<buffer.numberOfChannels;channel++) {
         const samples=buffer.getChannelData(channel);
@@ -782,6 +801,7 @@ async function loadTrack(i) {
     play.disabled=$('#restart').disabled=cursor.hidden=false;
     overviewCursor.hidden=duration<=pageSize;
     draw();
+    if(resume && offset<duration) start();
   } catch {
     if(sequence===id) $('#status').textContent='Could not load this excerpt. Select the track to retry.';
   }
@@ -790,6 +810,7 @@ function openLink() {
   loadTrack(Math.max(0,files.indexOf(location.hash.slice(1))));
 }
 tracks.forEach((b,i)=>b.onclick=()=>{
+  if(i===selected && data && b.closest('.comparison')) return;
   if(location.hash.slice(1)===files[i]) loadTrack(i);
   else location.hash=files[i];
 });
