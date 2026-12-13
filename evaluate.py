@@ -6,11 +6,11 @@
 #
 # Modified for this demo from yourmt3-clean (clean branch). See LICENSE-YourMT3.
 # Sources: config/vocabulary.py, utils/{midi,note2event,metrics,metrics_helper}.py
-"""Run python evaluate.py to score all eight demo predictions with a reference.
+"""Run python evaluate.py to score all nine demo predictions with a reference.
 
 Requires mido, numpy and mir_eval. The default inputs are the published MIDI
 pairs, with time zero at the start of each recording or excerpt. An optional reference
-path (or - for stdin) scores only the four 60.19 s MulTTiPop predictions.
+path (or - for stdin) scores only the five 60.19 s MulTTiPop predictions.
 """
 
 import argparse
@@ -35,6 +35,7 @@ PREDICTIONS = {
     "Astra Extra High": (CLIP + "-astra-extra-high.mid", "Lead Vocal"),
     "Astra High": (CLIP + "-astra-high.mid", "Lead vocal"),
     "Astra Medium": (CLIP + "-astra-medium.mid", "Lead Vocal"),
+    "Astra Low": (CLIP + "-astra-low.mid", "Lead Vocal"),
 }
 
 DRUM_PROGRAM = 128
@@ -229,9 +230,8 @@ def _true_positives(ref, pred, onset_tolerance, offset_ratio):
 
 
 def compute_track_metrics(pred_notes, ref_notes, duration,
-                          vocabulary=GM_INSTR_CLASS_PLUS, drum_groups=GM_DRUM_NOTES,
-                          separate_onsets=False):
-    """Score Multi F1 and optional pitched and drum onset F1 at 50 and 100 ms."""
+                          vocabulary=GM_INSTR_CLASS_PLUS, drum_groups=GM_DRUM_NOTES):
+    """Score Multi F1 and instrument-agnostic pitched and drum onset F1 at 50 and 100 ms."""
     pred_groups, pred_drums = group_notes(pred_notes, duration, vocabulary, drum_groups)
     ref_groups, ref_drums = group_notes(ref_notes, duration, vocabulary, drum_groups)
     # Include programs outside the vocabulary with their exact identities.
@@ -247,9 +247,8 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
         return intervals, pitches
 
     drum_ref, drum_pred = pitch_arrays(ref_drums), pitch_arrays(pred_drums)
-    if separate_onsets:
-        pitched_ref = pitch_arrays([n for group in ref_groups.values() for n in group])
-        pitched_pred = pitch_arrays([n for group in pred_groups.values() for n in group])
+    pitched_ref = pitch_arrays([n for group in ref_groups.values() for n in group])
+    pitched_pred = pitch_arrays([n for group in pred_groups.values() for n in group])
     scores = {}
     # The original keys retain the 50 ms results. Only onset tolerance varies.
     for tolerance, suffix in ((0.05, ""), (0.10, "_100ms")):
@@ -257,14 +256,13 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
         for metric, ratio in (("multi_onset_f", None), ("multi_f", 0.2)):
             matches = _true_positives(ref, pred, tolerance, ratio) + drum_tp
             scores[metric + suffix] = 2.0 * matches / total if total else float("nan")
-        if separate_onsets:
-            pitched_tp = _true_positives(pitched_ref, pitched_pred, tolerance, None)
-            pitched_count = len(ref[0]) + len(pred[0])
-            drum_count = len(ref_drums) + len(pred_drums)
-            scores["instrument_agnostic_onset_f" + suffix] = (
-                2.0 * pitched_tp / pitched_count if pitched_count else None
-            )
-            scores["drum_onset_f" + suffix] = 2.0 * drum_tp / drum_count if drum_count else None
+        pitched_tp = _true_positives(pitched_ref, pitched_pred, tolerance, None)
+        pitched_count = len(ref[0]) + len(pred[0])
+        drum_count = len(ref_drums) + len(pred_drums)
+        scores["instrument_agnostic_onset_f" + suffix] = (
+            2.0 * pitched_tp / pitched_count if pitched_count else None
+        )
+        scores["drum_onset_f" + suffix] = 2.0 * drum_tp / drum_count if drum_count else None
     return scores
 
 
@@ -289,7 +287,6 @@ def evaluate(reference=None):
             ref = midi2note(mido.MidiFile(ROOT / (clip + "-gt.mid")), ref_roles)
             scores[clip] = compute_track_metrics(
                 pred, ref, duration_of(clip), vocabulary, drums,
-                separate_onsets=clip in {"MAESTRO_2013_14_R1_3", "Slakh_Track02098"},
             )
         reference = ROOT / (CLIP + "-gt.mid")
 

@@ -123,7 +123,7 @@ footer {color:var(--muted);margin-top:23px}
 .tracks>button:not(:has(.scores)) {grid-template-columns:auto 1fr auto;align-items:center;gap:8px 12px}
 .tracks>button:not(:has(.scores))>span:first-of-type {display:block}
 .tracks>button:not(:has(.scores)) .range {grid-column:3}
-.comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}
+.comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 10px}
 #compareTitle {grid-column:1/-1;display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:4px 2px 0}
 .tracks .comparison button {grid-template-columns:1fr;align-content:start;gap:2px;padding:10px 12px}
 .comparison button small {grid-column:1}
@@ -173,6 +173,9 @@ footer {color:var(--muted);margin-top:23px}
 @media(max-width:950px) {
   .credits {grid-template-columns:1fr}
   .comparison {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .comparison button[data-model]:last-of-type {grid-column:1/-1;grid-template-columns:1fr auto}
+  .comparison button[data-model]:last-of-type .elapsed {grid-area:1/2/3/3}
+  .comparison button[data-model]:last-of-type .scores {grid-template-columns:1fr 1fr}
   #compareTitle .tolerance {width:100%;margin-left:0}
   .scores span {justify-content:space-between}
 }
@@ -502,6 +505,18 @@ footer {color:var(--muted);margin-top:23px}
   #listening {padding:3px 6px}
   #findings h3 {font-size:.73rem}
 }
+.tracks .scores {gap:4px}
+.tracks .scores span {font-size:clamp(.73rem,1.1vw,.8rem);line-height:1.25;gap:1px 4px}
+.tracks .scores b {font-size:clamp(.75rem,1.15vw,.82rem);letter-spacing:-.015em}
+@media(max-width:400px) and (max-height:700px) {
+  #listening article button {padding-block:1px;min-height:23px}
+  #listening article button+button {margin-top:1px}
+  #listening article p {margin-block:3px}
+  .player.withNotes {grid-template-rows:auto minmax(105px,1fr) auto auto auto}
+}
+@media(max-width:350px) and (max-height:610px) {
+  .player.withNotes {grid-template-rows:auto minmax(82px,1fr) auto auto auto}
+}
 </style>
 </head>
 <body>
@@ -557,19 +572,20 @@ footer {color:var(--muted);margin-top:23px}
       <button aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
       <button aria-pressed="false" data-model="Astra High"><strong>Astra High</strong><small>Vocal line · Voice Oohs</small></button>
       <button aria-pressed="false" data-model="Astra Medium"><strong>Astra Medium</strong><small>Vocal line · Voice Oohs</small></button>
-      <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">Why do the same four bass pitches score differently at 0:13? ↓</a></p>
+      <button aria-pressed="false" data-model="Astra Low"><strong>Astra Low</strong><small>Vocal line · Voice Oohs</small></button>
+      <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">How do instrument labels and octaves affect the score at 0:13? ↓</a></p>
       <details>
-        <summary>Scoring, full-song transcription times and additional onset scores</summary>
+        <summary>Scoring and full-song transcription times</summary>
         <p>Each score compares the prediction and ground truth over the same audio. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both scores use only onsets for drums.</p>
         <table id="fullScores">
           <caption>Full songs · Astra Extra High · 50 ms (100 ms)</caption>
           <thead><tr><th scope="col">Metric</th><th scope="col">MAESTRO<br>558 · Train</th><th scope="col">Slakh<br>Track02098 · Test</th></tr></thead>
           <tbody></tbody>
         </table>
-        <p>Instrument-agnostic onset F1 matches pitch and onset across all non-drum parts. Drum F1 matches drum groups and onsets. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
+        <p>Note F1 matches pitch and onset across all non-drum parts, ignoring instrument labels. Drum F1 matches onsets within each drum group or exact drum pitch, depending on the dataset. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
         <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
-        <p>On the 60.19-second MulTTiPop excerpt, High has five parts. Ultra, Extra High and Medium each have six. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all four predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
-        <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes, all 690 High notes and all 1,006 Medium notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
+        <p>On the 60.19-second MulTTiPop excerpt, Low has four parts and High has five. Ultra, Extra High and Medium each have six. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all five predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
+        <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes, all 690 High notes, all 1,006 Medium notes and all 729 Low notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
       </details>
     </div>
   </div>
@@ -618,6 +634,7 @@ footer {color:var(--muted);margin-top:23px}
         <button data-play="gt" data-part="strings"><b>GT · Strings</b> Hear the same tune at the same time.</button>
         <button data-play="high" data-part="voice"><b>High · Vocal</b> Compare the single vocal line with the two GT parts.</button>
         <button data-play="medium" data-part="voice"><b>Medium · Vocal</b> Follow the opening phrase.</button>
+        <button data-play="low" data-part="voice"><b>Low · Vocal</b> D4–E4–G4</button>
         <p>Across the clip, strings double 114 of 116 GT vocal notes at the same pitch and onset. A single vocal line can match only one copy.</p>
       </article>
       <article data-at="2.2" data-end="7.2" data-tone="keys" hidden>
@@ -627,8 +644,9 @@ footer {color:var(--muted);margin-top:23px}
         <button data-play="extra" data-part="keys"><b>Extra High</b> Clear chords, gaps in the upper line.</button>
         <button data-play="high" data-part="strings"><b>High · Strings</b> Chords on strings, no piano.</button>
         <button data-play="medium" data-part="keys"><b>Medium · Piano</b> Hear the chord at 2.38 s.</button>
+        <button data-play="low" data-part="keys"><b>Low · Piano</b> G major at 2.40 s.</button>
         <button data-play="gt"><b>Ground truth</b> Piano plays only the vocal melody.</button>
-        <p>The GT omits piano backing. F1 penalizes 137 notes in Ultra, 300 in Extra High and 171 in Medium but misses upper-line gaps.</p>
+        <p>The GT omits piano backing. Multi F1 penalizes 137 notes in Ultra, 300 in Extra High, 171 in Medium and 291 in Low but misses upper-line gaps.</p>
       </article>
       <article data-at="13.3" data-end="19.8" data-tone="bass" hidden>
         <h3><time>0:13</time> Instrument assignments and octave differences</h3>
@@ -638,6 +656,7 @@ footer {color:var(--muted);margin-top:23px}
         <button data-play="extra" data-part="bass"><b>Extra High · Double Bass</b> G2–C3–E3–A2</button>
         <button data-play="high" data-part="bass"><b>High · Low strings</b> G2–C3–E3–A2</button>
         <button data-play="medium" data-part="bass"><b>Medium · Cello</b> G2–C3–E3–A2</button>
+        <button data-play="low" data-part="keys"><b>Low · Piano</b> G2 at 13.49 s, C3 at 15.30 s.</button>
         <p>At 50 ms, Extra High and Medium match G and A as Strings. Ultra’s Bass misses all four. High is 120, 100, 90 and 70 ms early. An octave down aligns C and E in pitch but loses G and A.</p>
       </article>
       <article data-at="32.9" data-end="37.1" data-tone="strings" hidden>
@@ -647,6 +666,7 @@ footer {color:var(--muted);margin-top:23px}
         <button data-play="extra" data-part="strings"><b>Extra High</b> Listen for the moving inner voices.</button>
         <button class="fillCue" data-play="high" data-part="strings"><b>High · Strings</b> 0:33</button>
         <button class="fillCue" data-play="medium" data-part="strings"><b>Medium · Strings</b> 0:33</button>
+        <button class="fillCue" data-play="low" data-part="strings"><b>Low · Strings</b> 0:33</button>
         <button class="fillCue" data-play="high" data-part="flute" data-at="35.15" data-end="38.6"><b>High · Flute</b> 0:35</button>
         <button class="fillCue" data-play="medium" data-part="flute" data-at="35.15" data-end="38.6"><b>Medium · Flute</b> 0:35</button>
         <button data-play="gt" data-part="strings"><b>GT · Strings</b> I hear mainly a melodic outline.</button>
@@ -659,16 +679,18 @@ footer {color:var(--muted);margin-top:23px}
         <button data-play="extra" data-part="voice"><b>Extra High</b> The phrasing comes through without bends. Ultra and Extra High may miss quiet notes.</button>
         <button data-play="high" data-part="voice"><b>High · Vocal</b> Listen for the steps in the slide.</button>
         <button data-play="medium" data-part="voice"><b>Medium · Vocal</b> D4–E4–D4–F4</button>
+        <button data-play="low" data-part="voice"><b>Low · Vocal</b> D4–E4–F4, without bends.</button>
         <button data-play="gt" data-part="voice"><b>GT · Soloist</b> Heavy pitch quantization and flat dynamics leave a rough sketch of the tune.</button>
-        <p>Neither F1 measures how well a voice slides or fades.</p>
+        <p>None of these scores measure how well a voice slides or fades.</p>
       </article>
       <article data-at="49.4" data-end="53.3" data-tone="upper" hidden>
-        <h3><time>0:50</time> A woodwind-like sound and the five MIDI versions</h3>
+        <h3><time>0:50</time> A woodwind-like sound and the six MIDI versions</h3>
         <button data-play="original"><b>Original</b> I hear a flute-like reply above the accompaniment.</button>
         <button data-play="ultra" data-part="upper"><b>Ultra · Upper strings</b> B4–A4–B4–G4</button>
         <button data-play="extra" data-part="violin"><b>Extra High · Violin</b> B4–A4–B4–G4, then G5</button>
         <button data-play="high" data-part="flute"><b>High · Flute</b> B4 for 2.23 s, then C5–B♭4.</button>
         <button data-play="medium" data-part="flute"><b>Medium · Flute</b> D5–B4–A4–B4–C5–B4–C5–D5</button>
+        <button data-play="low" data-part="strings"><b>Low · Strings</b> Listen for B4 and D5 above the chords.</button>
         <button data-play="gt" data-part="strings"><b>GT · Strings</b> B4–A4–B4–G4, then D5</button>
         <p>High and Medium both use flute. Listen for a held B4, a moving line, or a doubling of the strings.</p>
       </article>
@@ -676,11 +698,11 @@ footer {color:var(--muted);margin-top:23px}
     <section id="findings" aria-labelledby="scoreTitle" hidden>
       <h2 id="scoreTitle">What the MulTTiPop scores can tell us</h2>
       <div class="jumpList" role="group" aria-label="Cue a passage"></div>
-      <p id="conclusion">At <button id="hearPiano">0:02</button>, I hear piano chords absent from the GT. Removing them raises both scores. Check by ear.</p>
+      <p id="conclusion">At <button id="hearPiano">0:02</button>, I hear piano chords absent from the GT. Omitting them raises both Multi F1 scores.</p>
       <h3>Proposed evaluation · Keep the 50 ms onset tolerance</h3>
       <div id="proposals">
         <p><b>Doubling</b> In melody F1, count a consistently doubled line once per MIDI. Keep distinct chord tones.</p>
-        <p><b>Instruments</b> Report instrument-agnostic onset F1. Rescore with one fixed role per track. Allow shared roles but keep vocals separate.</p>
+        <p><b>Instruments</b> Compare Note F1 with Multi onset F1. Rescore with one fixed role per track. Allow shared roles but keep vocals separate.</p>
         <p><b>Octaves</b> Report the octave error rate for onset and pitch-class matches, plus the F1 change with one fixed octave shift per mapped track.</p>
       </div>
     </section>
@@ -704,7 +726,7 @@ footer {color:var(--muted);margin-top:23px}
     "seconds": 1222.910378,
     "multi_onset_f": 0.9477560414269275,
     "multi_f": 0.655005753739931,
-    "instrument_agnostic_onset_f": 0.9477560414269276,
+    "instrument_agnostic_onset_f": 0.9477560414269275,
     "drum_onset_f": null,
     "multi_onset_f_100ms": 0.9509781357882624,
     "multi_f_100ms": 0.6559263521288837,
@@ -715,52 +737,87 @@ footer {color:var(--muted);margin-top:23px}
     "seconds": 1032.877515,
     "multi_onset_f": 0.6003391746749576,
     "multi_f": 0.462408140192199,
-    "instrument_agnostic_onset_f": 0.8953191489361702,
+    "instrument_agnostic_onset_f": 0.8953191489361703,
     "drum_onset_f": 0.9461279461279462,
     "multi_onset_f_100ms": 0.6003391746749576,
     "multi_f_100ms": 0.462408140192199,
-    "instrument_agnostic_onset_f_100ms": 0.8953191489361702,
+    "instrument_agnostic_onset_f_100ms": 0.8953191489361703,
     "drum_onset_f_100ms": 0.9461279461279462
   },
   "MulTTiPop_VMgJDdjWoqK": {
     "multi_onset_f": 0.5467289719626168,
     "multi_f": 0.46261682242990654,
     "multi_onset_f_100ms": 0.5700934579439252,
-    "multi_f_100ms": 0.48130841121495327
+    "multi_f_100ms": 0.48130841121495327,
+    "instrument_agnostic_onset_f": 0.46846846846846846,
+    "drum_onset_f": 0.968421052631579,
+    "instrument_agnostic_onset_f_100ms": 0.4924924924924925,
+    "drum_onset_f_100ms": 0.968421052631579
   },
   "RWC-Pop_M02_05": {
     "multi_onset_f": 0.34796238244514105,
     "multi_f": 0.2476489028213166,
     "multi_onset_f_100ms": 0.34796238244514105,
-    "multi_f_100ms": 0.2476489028213166
+    "multi_f_100ms": 0.2476489028213166,
+    "instrument_agnostic_onset_f": 0.4424778761061947,
+    "drum_onset_f": 0.5161290322580645,
+    "instrument_agnostic_onset_f_100ms": 0.4424778761061947,
+    "drum_onset_f_100ms": 0.5161290322580645
   },
   "Astra Ultra": {
     "seconds": 558.4944,
     "multi_onset_f": 0.31123388581952116,
     "multi_f": 0.09208103130755065,
     "multi_onset_f_100ms": 0.3443830570902395,
-    "multi_f_100ms": 0.10128913443830573
+    "multi_f_100ms": 0.10128913443830573,
+    "instrument_agnostic_onset_f": 0.39779005524861877,
+    "drum_onset_f": null,
+    "instrument_agnostic_onset_f_100ms": 0.42541436464088406,
+    "drum_onset_f_100ms": null
   },
   "Astra Extra High": {
     "seconds": 699.143899625,
     "multi_onset_f": 0.34644351464435147,
     "multi_f": 0.16736401673640167,
     "multi_onset_f_100ms": 0.3799163179916318,
-    "multi_f_100ms": 0.17405857740585773
+    "multi_f_100ms": 0.17405857740585773,
+    "instrument_agnostic_onset_f": 0.37154811715481173,
+    "drum_onset_f": null,
+    "instrument_agnostic_onset_f_100ms": 0.4,
+    "drum_onset_f_100ms": null
   },
   "Astra High": {
     "seconds": 607.567862083,
     "multi_onset_f": 0.18371212121212122,
     "multi_f": 0.08333333333333333,
     "multi_onset_f_100ms": 0.35416666666666674,
-    "multi_f_100ms": 0.14962121212121213
+    "multi_f_100ms": 0.14962121212121213,
+    "instrument_agnostic_onset_f": 0.3068181818181818,
+    "drum_onset_f": null,
+    "instrument_agnostic_onset_f_100ms": 0.4242424242424242,
+    "drum_onset_f_100ms": null
   },
   "Astra Medium": {
     "seconds": 302.980737,
     "multi_onset_f": 0.20845481049562684,
     "multi_f": 0.09912536443148688,
     "multi_onset_f_100ms": 0.2521865889212828,
-    "multi_f_100ms": 0.11078717201166181
+    "multi_f_100ms": 0.11078717201166181,
+    "instrument_agnostic_onset_f": 0.3454810495626822,
+    "drum_onset_f": null,
+    "instrument_agnostic_onset_f_100ms": 0.3731778425655976,
+    "drum_onset_f_100ms": null
+  },
+  "Astra Low": {
+    "seconds": 258.83690525,
+    "multi_onset_f": 0.273972602739726,
+    "multi_f": 0.09863013698630137,
+    "instrument_agnostic_onset_f": 0.3634703196347032,
+    "drum_onset_f": null,
+    "multi_onset_f_100ms": 0.3324200913242009,
+    "multi_f_100ms": 0.11689497716894975,
+    "instrument_agnostic_onset_f_100ms": 0.41826484018264837,
+    "drum_onset_f_100ms": null
   }
 }
 </script>
@@ -775,16 +832,16 @@ const lyrics = $('#lyrics'), overviewCursor = $('#overviewCursor');
 const excerpt = $('.comparison').dataset.audio;
 const results = JSON.parse($('#results').textContent);
 const percent = value => (value*100).toFixed(2)+'%';
-const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high',excerpt+'-astra-high',excerpt+'-astra-medium'];
+const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high',excerpt+'-astra-high',excerpt+'-astra-medium',excerpt+'-astra-low'];
 function elapsed(seconds) {
   const tenths=Math.round(seconds*10);
   return Math.floor(tenths/600)+' min '+(tenths%600/10).toFixed(1)+' s';
 }
 function metricPair(result,key) {
-  if(result[key]===null) return 'N/A';
+  if(result[key]===null) return '<b>N/A</b>';
   return '<b>'+percent(result[key])+' <em>('+percent(result[key+'_100ms'])+')</em></b>';
 }
-for(const [label,key] of [['Instrument-agnostic onset F1','instrument_agnostic_onset_f'],['Drum F1','drum_onset_f'],['Transcription time','seconds']]) {
+for(const [label,key] of [['Multi onset F1','multi_onset_f'],['Multi onset-offset F1','multi_f'],['Note F1','instrument_agnostic_onset_f'],['Drum F1','drum_onset_f'],['Transcription time','seconds']]) {
   const row=$('#fullScores tbody').insertRow();
   row.innerHTML='<th scope="row">'+label+'</th>';
   for(const file of files.slice(0,2)) {
@@ -803,6 +860,8 @@ tracks.forEach((button,i)=>{
     <span class="scores">
       <span>Multi onset F1 ${pair('multi_onset_f')}</span>
       <span>Multi onset-offset F1 ${pair('multi_f')}</span>
+      <span>Note F1 ${pair('instrument_agnostic_onset_f')}</span>
+      <span>Drum F1 ${pair('drum_onset_f')}</span>
     </span>`);
 });
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
@@ -821,6 +880,7 @@ const roles = {
   [excerpt+'-astra-extra-high']:['voice','keys','strings','bass','violin','guitar'],
   [excerpt+'-astra-high']:['voice','guitar','strings','bass','flute'],
   [excerpt+'-astra-medium']:['voice','guitar','keys','strings','bass','flute'],
+  [excerpt+'-astra-low']:['voice','keys','strings','guitar'],
   [excerpt+'-gt']:['strings','bass','voice']
 };
 const partColours=['#65e6c3','#82b2ff','#c3a4ff','#ff849d','#a8e68c','#f2a4f6','#ffee79','#ffab86',
@@ -832,7 +892,7 @@ const colours = {
   'Lead Vocal':'#ff849d', 'Double Bass':'#82b2ff', 'Acoustic Guitar':'#65e6c3', Violin:'#59dcff'
 };
 function noteColour(part) {
-  if(data.name===excerpt+'-astra-high' || data.name===excerpt+'-astra-medium') {
+  if(data.name===excerpt+'-astra-high' || data.name===excerpt+'-astra-medium' || data.name===excerpt+'-astra-low') {
     const channel=data.channels.find(c=>data.parts[c]===part);
     return tones[roles[data.name][channel]];
   }
@@ -1014,7 +1074,8 @@ async function cueSentence(sentence) {
   const i=target==='ultra' ? files.indexOf(excerpt) :
           target==='extra' ? files.indexOf(excerpt+'-astra-extra-high') :
           target==='high' ? files.indexOf(excerpt+'-astra-high') :
-          target==='medium' ? files.indexOf(excerpt+'-astra-medium') : selected;
+          target==='medium' ? files.indexOf(excerpt+'-astra-medium') :
+          target==='low' ? files.indexOf(excerpt+'-astra-low') : selected;
   pauseAt(position());
   sentence.setAttribute('aria-busy','true');
   try {
