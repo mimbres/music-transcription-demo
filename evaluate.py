@@ -215,12 +215,12 @@ def _identity_pitch_intervals(groups, group_names):
     return np.asarray(intervals).reshape(-1, 2), np.asarray(pitches)
 
 
-def _true_positives(ref, pred, offset_ratio):
+def _true_positives(ref, pred, onset_tolerance, offset_ratio):
     if not len(ref[0]) or not len(pred[0]):
         return 0.0
     precision, _, _, _ = precision_recall_f1_overlap(
         ref[0], ref[1], pred[0], pred[1],
-        onset_tolerance=0.05, pitch_tolerance=50.0,
+        onset_tolerance=onset_tolerance, pitch_tolerance=50.0,
         offset_ratio=offset_ratio, offset_min_tolerance=0.05,
     )
     return precision * len(pred[0])
@@ -228,7 +228,7 @@ def _true_positives(ref, pred, offset_ratio):
 
 def compute_track_metrics(pred_notes, ref_notes, duration,
                           vocabulary=GM_INSTR_CLASS_PLUS, drum_groups=GM_DRUM_NOTES):
-    """YourMT3 Multi onset F1 and Multi onset-offset F1 for one recording."""
+    """Score both Multi F1 metrics at 50 ms and 100 ms onset tolerance."""
     pred_groups, pred_drums = group_notes(pred_notes, duration, vocabulary, drum_groups)
     ref_groups, ref_drums = group_notes(ref_notes, duration, vocabulary, drum_groups)
     # Include programs outside the vocabulary with their exact identities.
@@ -243,14 +243,15 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
         pitches = np.asarray([440.0 * 2 ** ((p - 69) / 12) for _, _, p in notes])
         return intervals, pitches
 
-    # Both metrics use onset-only matches for drums.
-    drum_tp = _true_positives(drum_arrays(ref_drums), drum_arrays(pred_drums), None)
-
-    def f1(offset_ratio):
-        matches = _true_positives(ref, pred, offset_ratio) + drum_tp
-        return 2.0 * matches / total if total else float("nan")
-
-    return {"multi_onset_f": f1(None), "multi_f": f1(0.2)}
+    drum_ref, drum_pred = drum_arrays(ref_drums), drum_arrays(pred_drums)
+    scores = {}
+    # The original keys retain the 50 ms results. Only onset tolerance varies.
+    for tolerance, suffix in ((0.05, ""), (0.10, "_100ms")):
+        drum_tp = _true_positives(drum_ref, drum_pred, tolerance, None)
+        for metric, ratio in (("multi_onset_f", None), ("multi_f", 0.2)):
+            matches = _true_positives(ref, pred, tolerance, ratio) + drum_tp
+            scores[metric + suffix] = 2.0 * matches / total if total else float("nan")
+    return scores
 
 
 def duration_of(clip):
