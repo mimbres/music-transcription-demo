@@ -40,7 +40,16 @@ button:disabled {opacity:.45;cursor:wait}
 a {color:inherit;text-underline-offset:3px}
 .download {border-color:#3a485d;background:#182130;color:#e7effb;text-decoration:none;font-size:.92rem;padding:0 16px;white-space:nowrap}
 .download svg {width:18px}
-.tracks {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:20px 0 16px}
+.tracks {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin:20px 0 16px}
+.tracks>button {grid-column:span 4}
+.tracks>button:has(.scores) {grid-column:span 3}
+.tracks>button .scores {
+  grid-column:1/-1;display:grid;gap:5px;border-top:1px solid #ffffff20;
+  margin-top:6px;padding-top:8px
+}
+.tracks>button .scores span {justify-content:space-between;gap:2px 5px}
+.tracks>button .scores b {color:#e0e9f9;font-size:.93rem}
+.tracks>button[aria-pressed=true] .scores b {color:var(--mint)}
 .tracks button {
   display:grid;grid-template-columns:auto 1fr;gap:3px 7px;padding:12px;text-align:left;
   border-color:var(--border);background:var(--panel);border-radius:14px;
@@ -111,12 +120,9 @@ footer {color:var(--muted);margin-top:23px}
 .credits {font-size:.825rem;display:grid;grid-template-columns:1fr 1fr;gap:7px 24px;border-top:1px solid #283140;margin-top:15px;padding-top:13px}
 .credits a:hover {color:white}
 .credits>span:last-child {grid-column:1/-1}
-.tracks .extended {
-  grid-column:1/-1;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 13px;
-}
-.tracks .extended svg {grid-row:auto;width:21px;height:21px}
-.tracks .extended>span:first-of-type {display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px}
-.tracks .extended .range {grid-column:3}
+.tracks>button:not(:has(.scores)) {grid-template-columns:auto 1fr auto;align-items:center;gap:8px 12px}
+.tracks>button:not(:has(.scores))>span:first-of-type {display:block}
+.tracks>button:not(:has(.scores)) .range {grid-column:3}
 .comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
 #compareTitle {grid-column:1/-1;display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:4px 2px 0}
 .tracks .comparison button {grid-template-columns:1fr auto;align-items:center;gap:1px 10px;padding:10px 14px}
@@ -139,7 +145,9 @@ footer {color:var(--muted);margin-top:23px}
 #editor.extended #cursor {top:var(--roll-cursor)}
 [hidden] {display:none!important}
 @media(max-width:1100px) {
-  .tracks {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tracks>button:has(.scores) {grid-column:span 6}
+  .tracks>button:not(:has(.scores)) {grid-template-columns:auto 1fr;gap:3px 9px}
+  .tracks>button:not(:has(.scores)) .range {grid-column:2}
   .tracks button {grid-template-columns:auto 1fr;padding:9px 13px;gap:3px 12px}
   .tracks svg {grid-row:1/3;width:26px;height:26px}
   .tracks>button>span:first-of-type {display:block}
@@ -170,6 +178,9 @@ footer {color:var(--muted);margin-top:23px}
   .cheer {font-size:1rem}
   .intro {font-size:.9rem}
   .tracks {grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 11px;gap:7px}
+  .tracks>button,.tracks>button:has(.scores) {grid-column:span 1}
+  .tracks>button.extended {grid-column:1/-1}
+  .tracks>button .scores span {font-size:.8rem}
   .tracks button {padding:7px 10px;gap:3px 8px;border-radius:11px}
   .tracks svg {width:23px;height:23px}
   .tracks strong {font-size:1rem}
@@ -197,8 +208,8 @@ footer {color:var(--muted);margin-top:23px}
   .tracks svg {display:none}
   .tracks button {grid-template-columns:1fr;padding:6px 10px}
   .tracks .range {grid-column:1}
-  .tracks .extended {grid-template-columns:1fr auto;padding:7px 10px}
-  .tracks .extended .range {grid-column:2}
+  .tracks>button:not(:has(.scores)) {grid-template-columns:1fr}
+  .tracks>button:not(:has(.scores)) .range {grid-column:1}
   .cluster {gap:1px}
   .choice button {font-size:.875rem}
   .choice svg {display:none}
@@ -522,10 +533,10 @@ footer {color:var(--muted);margin-top:23px}
       <button aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
       <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">Why do the same four bass pitches score differently at 0:13? ↓</a></p>
       <details>
-        <summary>Scoring · 3 reference tracks, 366 notes</summary>
-        <p>Both transcriptions cover six parts. The MulTTiPop reference has a soloist and two backing parts. Any extra notes count as false positives, even if you can hear them in the mix.</p>
-        <p>We used the MulTTiPop preset <code>mt3_midi_plus</code> from YourMT3. For this song, we treated the reference Soloist and both vocal lines as Singing Voice regardless of the instruments used for playback.</p>
-        <p>Multi onset F1 requires the same instrument group and pitch, with starts within 50 ms. Multi onset-offset F1 also checks that endings agree within 50 ms or 20% of the reference note’s duration, whichever is greater.</p>
+        <summary>Scoring the four 10-second clips and the 60.19-second MulTTiPop excerpt</summary>
+        <p>Each score compares a prediction with the ground truth MIDI for that excerpt. Multi onset F1 requires the same instrument group and pitch, with starts within 50 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both scores use only onsets for drums.</p>
+        <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
+        <p>On the 60.19-second MulTTiPop excerpt, each prediction covers six parts. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and both predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
         <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes and all 829 Extra High notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
       </details>
     </div>
@@ -643,6 +654,22 @@ footer {color:var(--muted);margin-top:23px}
 </main>
 <script type="application/json" id="results">
 {
+  "MAESTRO_2013_14_R1_3": {
+    "multi_onset_f": 0.8775510204081632,
+    "multi_f": 0.5408163265306123
+  },
+  "Slakh_Track02098": {
+    "multi_onset_f": 0.4940239043824701,
+    "multi_f": 0.3904382470119522
+  },
+  "MulTTiPop_VMgJDdjWoqK": {
+    "multi_onset_f": 0.5467289719626168,
+    "multi_f": 0.46261682242990654
+  },
+  "RWC-Pop_M02_05": {
+    "multi_onset_f": 0.34796238244514105,
+    "multi_f": 0.2476489028213166
+  },
   "Astra Ultra": {
     "seconds": 558.4944,
     "multi_onset_f": 0.31123388581952116,
@@ -666,17 +693,21 @@ const lyrics = $('#lyrics'), overviewCursor = $('#overviewCursor');
 const excerpt = $('.comparison').dataset.audio;
 const results = JSON.parse($('#results').textContent);
 const percent = value => (value*100).toFixed(2)+'%';
-for(const button of document.querySelectorAll('.comparison button')) {
-  const {seconds,multi_onset_f,multi_f} = results[button.dataset.model];
-  const tenths = Math.round(seconds*10);
+const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high'];
+tracks.forEach((button,i)=>{
+  const result=results[button.dataset.model || files[i]];
+  if(!result) return;
+  const {seconds,multi_onset_f,multi_f}=result;
+  if(seconds!==undefined) {
+    const tenths=Math.round(seconds*10);
+    button.insertAdjacentHTML('beforeend',`<b class="elapsed">${Math.floor(tenths/600)} min ${(tenths%600/10).toFixed(1)} s</b>`);
+  }
   button.insertAdjacentHTML('beforeend',`
-    <b class="elapsed">${Math.floor(tenths/600)} min ${(tenths%600/10).toFixed(1)} s</b>
     <span class="scores">
       <span>Multi onset F1 <b>${percent(multi_onset_f)}</b></span>
       <span>Multi onset-offset F1 <b>${percent(multi_f)}</b></span>
     </span>`);
-}
-const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high'];
+});
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
 const instruments = [{0:'Piano'},{0:'Guitar',1:'Bass',9:'Drums'},pop,pop];
 const referenceParts = {

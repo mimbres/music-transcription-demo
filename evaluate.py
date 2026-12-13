@@ -6,11 +6,11 @@
 #
 # Modified for this demo from yourmt3-clean (clean branch). See LICENSE-YourMT3.
 # Sources: config/vocabulary.py, utils/{midi,note2event,metrics,metrics_helper}.py
-"""Score the two published transcriptions of MulTTiPop nJmBk-XXgAV.
+"""Run python evaluate.py to score all six demo predictions with a reference.
 
-Run python evaluate.py /path/to/nJmBk-XXgAV.mid with mido, numpy and mir_eval.
-Supply the aligned reference MIDI separately. The three lead tracks in this
-excerpt represent the singer despite their different MIDI playback programs.
+Requires mido, numpy and mir_eval. The default inputs are the published MIDI
+pairs, with time zero at the start of each audio excerpt. An optional reference
+path (or - for stdin) scores only the two 60.19 s MulTTiPop predictions.
 """
 
 import argparse
@@ -37,8 +37,8 @@ PREDICTIONS = {
 
 DRUM_PROGRAM = 128
 SINGING_VOICE_PROGRAM = 130
-# MulTTiPop preset: mt3_midi_plus and gm drums. MIDI programs are zero-based.
-GM_INSTR_CLASS_PLUS = {
+# YourMT3 single-dataset presets. MIDI programs are zero-based.
+GM_INSTR_CLASS = {
     "Piano": range(0, 8),
     "Chromatic Percussion": range(8, 16),
     "Organ": range(16, 24),
@@ -50,13 +50,27 @@ GM_INSTR_CLASS_PLUS = {
     "Pipe": range(72, 80),
     "Synth Lead": range(80, 88),
     "Synth Pad": range(88, 96),
+}
+GM_INSTR_CLASS_PLUS = {
+    **GM_INSTR_CLASS,
     "Singing Voice": [SINGING_VOICE_PROGRAM, 131],
 }
+MT3_MIDI_PLUS_128 = {**GM_INSTR_CLASS_PLUS, "Others": range(96, 128)}
 GM_DRUM_NOTES = (
     (36, 35), (37, 2), (38, 40), (42, 44, 22), (46, 26), (56,), (43,),
     (41,), (45,), (47,), (48,), (50,), (58,), (51,), (53,), (59,),
     (52,), (49, 57), (55,),
 )
+
+# Role assignments affect scoring only. The original playback patches stay intact.
+POP_VOCALS = {"Vocal melody": SINGING_VOICE_PROGRAM, "Backing vocals": 131}
+# Output of clean's resolve_rwc_track_program for this excerpt's active tracks.
+# None excludes the unscored effect. Channel 10 carries drums.
+RWC_ROLES = {
+    "DIST GT": 30, "BASS": 33, "E.PIANO": 2, "MELODY": SINGING_VOICE_PROGRAM,
+    "DIST(M)GT": 30, "FANTASIA 1": 88, "FANTASIA 2": 88, "PAD": 88,
+    "ORGAN": 16, "PICKSCRAPE": None, "ATOMOS 2": 96, "BRIGHTNESS": 96,
+}
 
 
 @dataclass
@@ -72,8 +86,8 @@ class Note:
         return self.program == DRUM_PROGRAM
 
 
-def vocal_channel(midi, name):
-    """Require a named, independent lead channel with a fixed playback patch."""
+def track_channel(midi, name):
+    """Require a named, independent channel with a fixed playback patch."""
     channels = set()
     other_channels = set()
     programs = []
@@ -89,7 +103,7 @@ def vocal_channel(midi, name):
             elif msg.type == "program_change":
                 programs.append((msg.channel, tick, msg.program))
     if len(channels) != 1 or 9 in channels or channels & other_channels:
-        raise ValueError(f"Expected a separate vocal track named {name!r}")
+        raise ValueError(f"Expected a separate track named {name!r}")
     channel = channels.pop()
     changes = {(tick, p) for ch, tick, p in programs if ch == channel}
     if len(changes) != 1 or next(iter(changes))[0] != 0:
@@ -97,9 +111,11 @@ def vocal_channel(midi, name):
     return channel
 
 
-def midi2note(midi, vocal_track):
+def midi2note(midi, track_roles=None):
     """Import note events, quantize to 10 ms, trim overlaps and fix offsets."""
-    roles = {9: DRUM_PROGRAM, vocal_channel(midi, vocal_track): SINGING_VOICE_PROGRAM}
+    roles = {9: DRUM_PROGRAM}
+    for name, program in (track_roles or {}).items():
+        roles[track_channel(midi, name)] = program
     programs = dict(roles)
     active = defaultdict(deque)
     sustained = defaultdict(list)
@@ -111,6 +127,8 @@ def midi2note(midi, vocal_track):
         if msg.is_meta or msg.type == "sysex":
             continue
         ch = msg.channel
+        if ch in roles and roles[ch] is None:
+            continue
         if msg.type == "program_change" and ch not in roles:
             programs[ch] = msg.program
         elif msg.type == "control_change" and msg.control == 64:
@@ -164,18 +182,20 @@ def midi2note(midi, vocal_track):
     return sorted(trimmed, key=order)
 
 
-def group_notes(notes, duration):
+def group_notes(notes, duration, vocabulary, drum_groups):
     """Clip to the shared audio interval, then apply the evaluation vocabulary."""
     groups = defaultdict(list)
     drums = []
-    instruments = {p: g for g, programs in GM_INSTR_CLASS_PLUS.items() for p in programs}
-    drum_map = {p: group[0] for group in GM_DRUM_NOTES for p in group}
+    instruments = {p: g for g, programs in vocabulary.items() for p in programs}
+    drum_map = {p: group[0] for group in (drum_groups or ()) for p in group}
     for n in notes:
         onset, offset = max(n.onset, 0.0), min(n.offset, duration)
         if onset >= duration:
             continue
         if n.is_drum:
-            if n.pitch in drum_map:
+            if drum_groups is None:
+                drums.append((onset, onset + 0.008, n.pitch))
+            elif n.pitch in drum_map:
                 drums.append((onset, onset + 0.008, drum_map[n.pitch]))
         elif offset > onset:
             group = instruments.get(n.program, n.program)
@@ -206,13 +226,14 @@ def _true_positives(ref, pred, offset_ratio):
     return precision * len(pred[0])
 
 
-def compute_track_metrics(pred_notes, ref_notes, duration):
+def compute_track_metrics(pred_notes, ref_notes, duration,
+                          vocabulary=GM_INSTR_CLASS_PLUS, drum_groups=GM_DRUM_NOTES):
     """YourMT3 Multi onset F1 and Multi onset-offset F1 for one recording."""
-    pred_groups, pred_drums = group_notes(pred_notes, duration)
-    ref_groups, ref_drums = group_notes(ref_notes, duration)
+    pred_groups, pred_drums = group_notes(pred_notes, duration, vocabulary, drum_groups)
+    ref_groups, ref_drums = group_notes(ref_notes, duration, vocabulary, drum_groups)
     # Include programs outside the vocabulary with their exact identities.
-    extra = (pred_groups.keys() | ref_groups.keys()) - GM_INSTR_CLASS_PLUS.keys()
-    names = list(GM_INSTR_CLASS_PLUS) + sorted(extra)
+    extra = (pred_groups.keys() | ref_groups.keys()) - vocabulary.keys()
+    names = list(vocabulary) + sorted(extra)
     pred = _identity_pitch_intervals(pred_groups, names)
     ref = _identity_pitch_intervals(ref_groups, names)
     total = len(pred[0]) + len(ref[0]) + len(pred_drums) + len(ref_drums)
@@ -232,19 +253,41 @@ def compute_track_metrics(pred_notes, ref_notes, duration):
     return {"multi_onset_f": f1(None), "multi_f": f1(0.2)}
 
 
+def duration_of(clip):
+    with wave.open(str(ROOT / (clip + ".wav")), "rb") as audio:
+        return audio.getnframes() / audio.getframerate()
+
+
+def evaluate(reference=None):
+    scores = {}
+    if reference is None:
+        # Score the exact pitches in the clipped MIDIs. The RWC-Pop full preset
+        # keeps individual drum pitches. Slakh and MulTTiPop group GM drums.
+        for clip, vocabulary, drums, pred_roles, ref_roles in (
+            ("MAESTRO_2013_14_R1_3", {"Piano": range(8)}, None, {}, {}),
+            ("Slakh_Track02098", GM_INSTR_CLASS, GM_DRUM_NOTES, {}, {}),
+            ("MulTTiPop_VMgJDdjWoqK", GM_INSTR_CLASS_PLUS, GM_DRUM_NOTES,
+             POP_VOCALS, {"Vocal": SINGING_VOICE_PROGRAM}),
+            ("RWC-Pop_M02_05", MT3_MIDI_PLUS_128, None, POP_VOCALS, RWC_ROLES),
+        ):
+            pred = midi2note(mido.MidiFile(ROOT / (clip + ".mid")), pred_roles)
+            ref = midi2note(mido.MidiFile(ROOT / (clip + "-gt.mid")), ref_roles)
+            scores[clip] = compute_track_metrics(pred, ref, duration_of(clip), vocabulary, drums)
+        reference = ROOT / (CLIP + "-gt.mid")
+
+    raw = sys.stdin.buffer.read() if reference == "-" else Path(reference).read_bytes()
+    ref = midi2note(mido.MidiFile(file=io.BytesIO(raw)), {"Soloist": SINGING_VOICE_PROGRAM})
+    for model, (filename, track) in PREDICTIONS.items():
+        pred = midi2note(mido.MidiFile(ROOT / filename), {track: SINGING_VOICE_PROGRAM})
+        scores[model] = compute_track_metrics(pred, ref, duration_of(CLIP))
+    return scores
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("reference", help="aligned nJmBk-XXgAV.mid or - for standard input")
+    parser.add_argument("reference", nargs="?", help="aligned nJmBk-XXgAV.mid or - for stdin")
     args = parser.parse_args()
-    raw = sys.stdin.buffer.read() if args.reference == "-" else Path(args.reference).read_bytes()
-    ref = midi2note(mido.MidiFile(file=io.BytesIO(raw)), "Soloist")
-    with wave.open(str(ROOT / (CLIP + ".wav")), "rb") as audio:
-        duration = audio.getnframes() / audio.getframerate()
-    scores = {}
-    for model, (filename, track) in PREDICTIONS.items():
-        pred = midi2note(mido.MidiFile(ROOT / filename), track)
-        scores[model] = compute_track_metrics(pred, ref, duration)
-    print(json.dumps(scores, indent=2, allow_nan=False))
+    print(json.dumps(evaluate(args.reference), indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":
