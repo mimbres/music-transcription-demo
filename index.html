@@ -123,7 +123,7 @@ footer {color:var(--muted);margin-top:23px}
 .tracks>button:not(:has(.scores)) {grid-template-columns:auto 1fr auto;align-items:center;gap:8px 12px}
 .tracks>button:not(:has(.scores))>span:first-of-type {display:block}
 .tracks>button:not(:has(.scores)) .range {grid-column:3}
-.comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
 #compareTitle {grid-column:1/-1;display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:4px 2px 0}
 .tracks .comparison button {grid-template-columns:1fr auto;align-items:center;gap:1px 10px;padding:10px 14px}
 .comparison button small {grid-column:1}
@@ -170,10 +170,16 @@ footer {color:var(--muted);margin-top:23px}
   .tracks>button>span:first-of-type {display:block}
   .tracks .range {grid-column:2}
 }
-@media(max-width:950px) {
-  .credits {grid-template-columns:1fr}
+@media(max-width:1160px) {
   .comparison .scores {grid-template-columns:1fr}
   .comparison .scores span {display:flex;justify-content:space-between}
+  .comparison .scores b {font-size:.85rem}
+}
+@media(max-width:950px) {
+  .credits {grid-template-columns:1fr}
+  .tracks .comparison button {grid-template-columns:1fr;align-content:start}
+  .comparison .scores span {display:grid}
+  .comparison .elapsed {grid-area:auto;margin-top:4px;font-size:.875rem}
   #compareTitle .tolerance {width:100%;margin-left:0}
   .scores span {justify-content:space-between}
 }
@@ -205,9 +211,10 @@ footer {color:var(--muted);margin-top:23px}
   .tracks small {font-size:.8rem}
   .tracks>button small span {display:none}
   .tracks .range {font-size:.77rem}
-  .comparison {gap:7px}
-  .tracks .comparison button {grid-template-columns:1fr;padding:9px;align-content:start}
-  .comparison .elapsed {grid-area:auto;margin-top:4px;font-size:.875rem}
+  .comparison {gap:7px;grid-template-columns:1fr}
+  .tracks .comparison button {grid-template-columns:1fr auto;padding:8px 10px}
+  .comparison .elapsed {grid-area:1/2/3/3;margin:0}
+  .comparison .scores {grid-template-columns:1fr 1fr;margin-top:4px;padding-top:4px;gap:6px}
   .comparison button strong {font-size:.93rem}
   .tracks>button .scores span,.comparison .scores span {display:grid;gap:1px;font-size:.8rem}
   .scores b,.tracks>button .scores b {font-size:clamp(.75rem,3.7vw,.94rem)}
@@ -236,8 +243,7 @@ footer {color:var(--muted);margin-top:23px}
   .choice svg {display:none}
 }
 @media(max-width:360px) {
-  .comparison button small {min-height:3em}
-  .scores b,.tracks>button .scores b {font-size:.75rem;letter-spacing:-.025em}
+  .scores b,.tracks>button .scores b,.comparison .scores b {font-size:.75rem;letter-spacing:-.025em}
   .tracks>button .scores span,.comparison .scores span {font-size:.75rem;letter-spacing:-.015em}
 }
 #referenceLimit {grid-column:1/-1;color:#c4d2e9;font-size:.88rem;margin:0 2px}
@@ -273,6 +279,7 @@ footer {color:var(--muted);margin-top:23px}
   min-height:36px;padding:7px 10px;color:var(--tone);background:#182232;text-wrap:pretty
 }
 #listening article button+button {margin-top:5px}
+#listening article button.fillCue {display:inline-block;width:calc(50% - 3px)}
 #listening article b {margin-right:5px;font-weight:700}
 #listening article button[aria-busy] {opacity:.7;cursor:progress}
 #listening article button:hover,#listening article button[aria-current] {background:color-mix(in srgb,var(--tone) 9%,#101724);border-color:var(--tone)}
@@ -440,7 +447,7 @@ footer {color:var(--muted);margin-top:23px}
   #findings h3 {font-size:.8rem}
   #listening article p {margin-top:4px}
 }
-@media(max-width:819px) and (max-height:890px) {
+@media(max-width:819px) and (max-height:920px) {
   .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.92}
   .withNotes .transport {padding:4px 7px}
   .withNotes .footline {padding:4px 8px}
@@ -452,7 +459,7 @@ footer {color:var(--muted);margin-top:23px}
   #findings p,#findings h3 {line-height:1.22}
   .player.withNotes {grid-template-rows:auto minmax(120px,1fr) auto auto auto}
 }
-@media(max-width:819px) and (max-height:890px) {
+@media(max-width:819px) and (max-height:920px) {
   .withNotes .legend.interactive button {flex:none;white-space:nowrap}
 }
 @media(max-width:819px) and (max-height:760px) {
@@ -554,6 +561,7 @@ footer {color:var(--muted);margin-top:23px}
       <p id="compareTitle"><strong>MulTTiPop · 60.19 s</strong><small>Time from first audio analysis to final MIDI save</small><small class="tolerance">50 ms onset tolerance <span>(100 ms in parentheses)</span></small></p>
       <button aria-pressed="false" data-model="Astra Ultra"><strong>Astra Ultra</strong><small>Vocal line · Flute</small></button>
       <button aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
+      <button aria-pressed="false" data-model="Astra High"><strong>Astra High</strong><small>Vocal line · Voice Oohs</small></button>
       <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">Why do the same four bass pitches score differently at 0:13? ↓</a></p>
       <details>
         <summary>Scoring, full-song transcription times and additional onset scores</summary>
@@ -565,8 +573,8 @@ footer {color:var(--muted);margin-top:23px}
         </table>
         <p>Instrument-agnostic onset F1 matches pitch and onset across all non-drum parts. Drum F1 matches drum groups and onsets. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
         <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
-        <p>On the 60.19-second MulTTiPop excerpt, each prediction covers six parts. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and both predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
-        <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes and all 829 Extra High notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
+        <p>On the 60.19-second MulTTiPop excerpt, Ultra and Extra High each have six parts. High has five. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all three predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
+        <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes and all 690 High notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
       </details>
     </div>
   </div>
@@ -613,15 +621,17 @@ footer {color:var(--muted);margin-top:23px}
         <button data-play="original"><b>Original</b> Follow the opening vocal phrase.</button>
         <button data-play="gt" data-part="voice"><b>GT · Soloist</b> Piano plays the vocal melody.</button>
         <button data-play="gt" data-part="strings"><b>GT · Strings</b> Hear the same tune at the same time.</button>
+        <button data-play="high" data-part="voice"><b>High · Vocal</b> Compare the single vocal line with the two GT parts.</button>
         <p>Across the clip, strings double 114 of 116 GT vocal notes at the same pitch and onset. A single vocal line can match only one copy.</p>
       </article>
       <article data-at="2.2" data-end="7.2" data-tone="keys" hidden>
         <h3><time>0:02</time> Piano chords and the missing upper melody</h3>
         <button data-play="original"><b>Original</b> I hear chords and a high tune, possibly on electric piano.</button>
         <button data-play="ultra" data-part="keys"><b>Ultra</b> I hear the chords but little of the upper line.</button>
-        <button data-play="extra" data-part="keys"><b>Extra High</b> The chords come through here too. The upper line has gaps.</button>
+        <button data-play="extra" data-part="keys"><b>Extra High</b> Clear chords, gaps in the upper line.</button>
+        <button data-play="high" data-part="strings"><b>High · Strings</b> Chords on strings, no piano.</button>
         <button data-play="gt"><b>Ground truth</b> The piano plays the vocal melody, leaving out the accompaniment.</button>
-        <p>All piano backing notes count as false positives across the clip (137 for Ultra, 300 for Extra High). Neither score shows how much of the upper line Astra missed.</p>
+        <p>Without GT piano backing, F1 penalizes all 137 backing notes in Ultra and 300 in Extra High but misses gaps in the upper line.</p>
       </article>
       <article data-at="13.3" data-end="19.8" data-tone="bass" hidden>
         <h3><time>0:13</time> Instrument assignments and octave differences</h3>
@@ -629,37 +639,42 @@ footer {color:var(--muted);margin-top:23px}
         <button data-play="gt" data-part="bass"><b>GT · Cello</b> G2–C2–E2–A2</button>
         <button data-play="ultra" data-part="bass"><b>Ultra · Bass</b> G2–C3–E3–A2</button>
         <button data-play="extra" data-part="bass"><b>Extra High · Double Bass</b> G2–C3–E3–A2</button>
-        <p>Extra High gets 2 of 4 onset matches and Ultra gets none. The scorer groups double bass and cello as Strings but labels Ultra’s part Bass. An octave shift would align C and E but lose G and A.</p>
+        <button data-play="high" data-part="bass"><b>High · Low strings</b> G2–C3–E3–A2</button>
+        <p>At 50 ms, Extra High matches G and A. Cello and double bass share the Strings label. Ultra’s Bass gets 0/4. High gets 0/4 with onsets 120, 100, 90 and 70 ms early. An octave down aligns C and E in pitch but loses G and A.</p>
       </article>
       <article data-at="32.9" data-end="37.1" data-tone="strings" hidden>
         <h3><time>0:33</time> How the ground truth simplifies the string arrangement</h3>
-        <button data-play="original"><b>Original</b> The strings start quietly behind the piano and come forward here.</button>
+        <button data-play="original"><b>Original</b> The quiet strings behind the piano swell here.</button>
         <button data-play="ultra" data-part="strings"><b>Ultra</b> Listen for the sustained chords.</button>
         <button data-play="extra" data-part="strings"><b>Extra High</b> Listen for the moving inner voices.</button>
+        <button class="fillCue" data-play="high" data-part="strings"><b>High · Strings</b> 0:33</button>
+        <button class="fillCue" data-play="high" data-part="flute" data-at="35.15" data-end="38.6"><b>High · Flute</b> 0:35</button>
         <button data-play="gt" data-part="strings"><b>GT · Strings</b> I hear mainly a melodic outline.</button>
-        <p>Both models capture harmony I hear in the recording. Even with the right instrument label, F1 penalizes chord tones that the GT leaves out.</p>
+        <p>I hear Ultra’s and Extra High’s harmonies in the audio. F1 penalizes chord tones missing from the GT.</p>
       </article>
       <article data-at="36.9" data-end="41.5" data-tone="voice" hidden>
         <h3><time>0:37</time> Vocal dynamics, pitch bends and the quantized ground truth</h3>
-        <button data-play="original"><b>Original</b> Hear the singer slide into a note and let it fade.</button>
-        <button data-play="ultra" data-part="voice"><b>Ultra</b> The flute follows the vocal melody and slides almost perfectly.</button>
-        <button data-play="extra" data-part="voice"><b>Extra High</b> I hear the phrasing even without bends. Both may miss quiet notes.</button>
+        <button data-play="original"><b>Original</b> Hear the singer slide in and fade.</button>
+        <button data-play="ultra" data-part="voice"><b>Ultra</b> The flute tracks the tune and slides almost perfectly.</button>
+        <button data-play="extra" data-part="voice"><b>Extra High</b> The phrasing comes through without bends. Ultra and Extra High may miss quiet notes.</button>
+        <button data-play="high" data-part="voice"><b>High · Vocal</b> Listen for the steps in the slide.</button>
         <button data-play="gt" data-part="voice"><b>GT · Soloist</b> Heavy pitch quantization and flat dynamics leave a rough sketch of the tune.</button>
-        <p>Both F1 scores ignore pitch bends and dynamics. Compare the slides and fades with the original vocal.</p>
+        <p>Neither F1 measures how well a voice slides or fades.</p>
       </article>
-      <article data-at="49.5" data-end="52.5" data-tone="upper" hidden>
-        <h3><time>0:50</time> A woodwind-like sound and the string lines in all three MIDI versions</h3>
+      <article data-at="49.5" data-end="53.3" data-tone="upper" hidden>
+        <h3><time>0:50</time> A woodwind-like sound and the four MIDI versions</h3>
         <button data-play="original"><b>Original</b> I hear a flute-like reply above the accompaniment.</button>
         <button data-play="ultra" data-part="upper"><b>Ultra · Upper strings</b> B4–A4–B4–G4</button>
         <button data-play="extra" data-part="violin"><b>Extra High · Violin</b> B4–A4–B4–G4, then G5</button>
+        <button data-play="high" data-part="flute"><b>High · Flute</b> B4 for 2.23 s, then C5–B♭4.</button>
         <button data-play="gt" data-part="strings"><b>GT · Strings</b> B4–A4–B4–G4, then D5</button>
-        <p>None has a separate woodwind part. Does the flute-like sound double these four string notes, or did all three miss a distinct line?</p>
+        <p>Only High assigns this reply to a flute. Does the flute-like sound double the strings, hold B4 as in High, or play a separate line?</p>
       </article>
     </section>
     <section id="findings" aria-labelledby="scoreTitle" hidden>
       <h2 id="scoreTitle">What the MulTTiPop scores can tell us</h2>
       <div class="jumpList" role="group" aria-label="Cue a passage"></div>
-      <p id="conclusion">At <button id="hearPiano">0:02</button>, I hear piano chords missing from the GT. Deleting either model’s entire piano part would raise both F1 scores here. Check disputed notes against the recording.</p>
+      <p id="conclusion">At <button id="hearPiano">0:02</button>, I hear piano chords the GT omits. Removing piano from Ultra or Extra High raises both F1 scores. Check disputed notes by ear.</p>
       <h3>Proposed evaluation · Keep the 50 ms onset tolerance</h3>
       <div id="proposals">
         <p><b>Doubling</b> In melody F1, count a consistently doubled line once per MIDI. Keep distinct chord tones.</p>
@@ -730,6 +745,13 @@ footer {color:var(--muted);margin-top:23px}
     "multi_f": 0.16736401673640167,
     "multi_onset_f_100ms": 0.3799163179916318,
     "multi_f_100ms": 0.17405857740585773
+  },
+  "Astra High": {
+    "seconds": 607.567862083,
+    "multi_onset_f": 0.18371212121212122,
+    "multi_f": 0.08333333333333333,
+    "multi_onset_f_100ms": 0.35416666666666674,
+    "multi_f_100ms": 0.14962121212121213
   }
 }
 </script>
@@ -744,7 +766,7 @@ const lyrics = $('#lyrics'), overviewCursor = $('#overviewCursor');
 const excerpt = $('.comparison').dataset.audio;
 const results = JSON.parse($('#results').textContent);
 const percent = value => (value*100).toFixed(2)+'%';
-const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high'];
+const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high',excerpt+'-astra-high'];
 function elapsed(seconds) {
   const tenths=Math.round(seconds*10);
   return Math.floor(tenths/600)+' min '+(tenths%600/10).toFixed(1)+' s';
@@ -784,10 +806,11 @@ const referenceParts = {
     5:'Fantasia 1',6:'Fantasia 2',7:'Pad',9:'Drums',10:'Organ',11:'Pick scrape',13:'Atomos 2',15:'Brightness'},
   [excerpt]:{0:'Background 1 · Strings',1:'Background 2 · Cello',2:'Soloist · Piano'}
 };
-// Corresponding parts in the three arrangements of this excerpt. Keep playback patches intact.
+// Corresponding parts in the arrangements of this excerpt. Keep playback patches intact.
 const roles = {
   [excerpt]:['voice','bass','keys','strings','guitar','upper'],
   [excerpt+'-astra-extra-high']:['voice','keys','strings','bass','violin','guitar'],
+  [excerpt+'-astra-high']:['voice','guitar','strings','bass','flute'],
   [excerpt+'-gt']:['strings','bass','voice']
 };
 const partColours=['#65e6c3','#82b2ff','#c3a4ff','#ff849d','#a8e68c','#f2a4f6','#ffee79','#ffab86',
@@ -799,6 +822,10 @@ const colours = {
   'Lead Vocal':'#ff849d', 'Double Bass':'#82b2ff', 'Acoustic Guitar':'#65e6c3', Violin:'#59dcff'
 };
 function noteColour(part) {
+  if(data.name===excerpt+'-astra-high') {
+    const channel=data.channels.find(c=>data.parts[c]===part);
+    return tones[roles[data.name][channel]];
+  }
   if(data.gt) {
     const channel=data.channels.find(c=>data.parts[c]===part);
     if(data.base===excerpt) return [colours.Strings,colours.Bass,colours['Lead Vocal']][channel];
@@ -945,7 +972,7 @@ function position() {
 const player=$('.player'), listening=$('#listening'), findings=$('#findings');
 const issues=[...listening.querySelectorAll('article')], jumpList=$('.jumpList');
 const tones={bass:colours.Bass,voice:colours['Lead Vocal'],keys:colours.Keys,strings:colours.Strings,
-             upper:colours['Upper strings'],violin:colours.Violin};
+             upper:colours['Upper strings'],violin:colours.Violin,guitar:colours.Guitar,flute:'#59dcff'};
 let issueIndex=0, passage=null;
 function showIssue(index) {
   issueIndex=index;
@@ -975,7 +1002,8 @@ async function cueSentence(sentence) {
   if(data?.base!==excerpt) return;
   const target=sentence.dataset.play;
   const i=target==='ultra' ? files.indexOf(excerpt) :
-          target==='extra' ? files.indexOf(excerpt+'-astra-extra-high') : selected;
+          target==='extra' ? files.indexOf(excerpt+'-astra-extra-high') :
+          target==='high' ? files.indexOf(excerpt+'-astra-high') : selected;
   pauseAt(position());
   sentence.setAttribute('aria-busy','true');
   try {
@@ -983,6 +1011,9 @@ async function cueSentence(sentence) {
   } finally {
     sentence.removeAttribute('aria-busy');
   }
+}
+function cueRange(button) {
+  return button.dataset.at ? button.dataset : button.parentElement.dataset;
 }
 function cueIssue(index) {
   const i=(index+issues.length)%issues.length;
@@ -1021,7 +1052,7 @@ window.addEventListener('resize',placeJumps);
 $('#hearPiano').onclick=()=>cueIssue(1);
 function pageAt(t) {
   if(passage) {
-    const at=Number(passage.parentElement.dataset.at);
+    const at=Number(cueRange(passage).at);
     if(t>=at && t<Math.floor(at)+pageSize) return Math.floor(at);
   }
   // Keep a subsecond tail on the preceding page.
@@ -1049,7 +1080,7 @@ function moveCursor() {
   if(pageAt(t)!==pageStart) draw();
   else paintCursor(t);
   if(voice) {
-    const end=passage ? Number(passage.parentElement.dataset.end) : duration;
+    const end=passage ? Number(cueRange(passage).end) : duration;
     if(t>=end) {
       pauseAt(end);
       if(passage && looping) start();
@@ -1105,7 +1136,7 @@ function swapBuffer() {
 function start() {
   if(!data || voice) return;
   if(audio.state!=='running') audio.resume().catch(()=>pauseAt(offset));
-  if(passage && offset>=Number(passage.parentElement.dataset.end)) offset=Number(passage.parentElement.dataset.at);
+  if(passage && offset>=Number(cueRange(passage).end)) offset=Number(cueRange(passage).at);
   else if(offset>=duration) offset=0;
   const when=audio.currentTime+.008;
   origin=when-offset;
@@ -1250,7 +1281,7 @@ function draw() {
     ctx.strokeRect(start,top,end-start,waveformEnd-top);
   }
   if(passage) {
-    const {at,end}=passage.parentElement.dataset;
+    const {at,end}=cueRange(passage);
     const tone=passage.style.getPropertyValue('--tone');
     rect(fullX(at),waveformEnd-5,fullX(end)-fullX(at),5,tone);
     const left=Math.max(axis,xAt(at)),right=Math.min(axis+span,xAt(end));
@@ -1568,7 +1599,7 @@ async function loadTrack(i,wanted,sentence=null) {
     listening.hidden=findings.hidden=base!==excerpt;
     player.classList.toggle('withNotes',base===excerpt);
     showPassage(sentence);
-    if(sentence) pauseAt(Number(sentence.parentElement.dataset.at));
+    if(sentence) pauseAt(Number(cueRange(sentence).at));
     clip.original=original;
     selected=i;
     if(base===excerpt) $('#referenceLimit a').href='#'+files[i]+'/notes/13';
