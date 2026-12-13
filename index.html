@@ -206,6 +206,267 @@ footer {color:var(--muted);margin-top:23px}
 @media(max-width:360px) {
   .comparison button small {min-height:3em}
 }
+#referenceLimit {grid-column:1/-1;color:#c4d2e9;font-size:.88rem;margin:0 2px}
+#referenceLimit a {color:var(--mint);white-space:normal}
+.player.withNotes {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(385px,41%);
+  grid-template-areas:"controls controls" "roll notes" "parts notes" "summary summary";
+  grid-template-rows:auto minmax(clamp(245px,38svh,420px),1fr) auto auto;
+  scroll-margin-block:8px
+}
+.withNotes .transport {grid-area:controls;padding:9px 16px}
+.withNotes #editor {grid-area:roll;height:100%;min-height:0}
+.withNotes canvas {position:absolute;inset:0}
+.withNotes .footline {grid-area:parts;padding:10px 12px;gap:6px}
+.withNotes .keyboard {display:none}
+.withNotes .legend {gap:5px}
+.withNotes .legend button {padding:4px 8px;min-height:33px;font-size:.81rem}
+.withNotes .partInfo {font-size:.82rem;min-height:22px}
+.withNotes #nextNote {min-height:22px}
+#listening {grid-area:notes;background:#111926;border-left:1px solid var(--border);border-top:1px solid var(--border);padding:13px 16px}
+.issueNav,#findings,.jumpList {display:flex;align-items:center}
+.issueNav {gap:9px}
+.issueNav h2,#findings h2 {font-size:1.05rem;letter-spacing:-.02em}
+.issueNav h2 {margin-right:auto}
+.issueNav button {min-width:35px;min-height:34px;font-size:1.55rem;line-height:1;color:#e2edfc;border:1px solid #42516a;background:#1a2536}
+.issueNav button:hover {color:var(--mint);border-color:var(--mint)}
+#issueCount {font:600 .82rem var(--mono);color:#cdd9eb}
+#noteHint {font-size:.83rem;color:#b0bfd5;margin:3px 0 12px}
+#listening h3 {font-size:1rem;line-height:1.37;margin:0 0 8px;letter-spacing:-.01em;text-wrap:pretty}
+#listening time {font:600 .91rem var(--mono);color:var(--tone);margin-right:6px}
+#listening article button {
+  display:block;text-align:left;width:100%;font-weight:450;font-size:.91rem;line-height:1.4;
+  min-height:36px;padding:7px 10px;color:var(--tone);background:#182232;text-wrap:pretty
+}
+#listening article button+button {margin-top:5px}
+#listening article b {margin-right:5px;font-weight:700}
+#listening article button[aria-busy] {opacity:.7;cursor:progress}
+#listening article button:hover,#listening article button[aria-current] {background:color-mix(in srgb,var(--tone) 9%,#101724);border-color:var(--tone)}
+#findings {grid-area:summary;border-top:1px solid var(--border);flex-wrap:wrap;gap:6px 14px;padding:12px 16px 14px}
+#findings p {width:100%;font-size:.91rem;color:#d2dcec;line-height:1.43;text-wrap:pretty}
+.jumpList {gap:6px;flex-wrap:wrap}
+.jumpList button {min-height:34px;font-size:.84rem;color:var(--tone);border-color:#3a485e;padding:4px 10px;background:#101724}
+.jumpList time {font:600 .82rem var(--mono)}
+.jumpList button[aria-current],.jumpList button:hover {border-color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,#101724)}
+@media(max-width:1090px) {
+  .jumpList button {padding:3px 7px;gap:5px}
+  #listening {padding:10px 12px}
+  #listening article button {padding:6px 8px;font-size:.875rem}
+}
+@media(max-width:950px) {
+  .withNotes .partInfo {font-size:.78rem}
+  .withNotes .legend button {min-height:30px;font-size:.78rem;padding:3px 6px}
+  #listening article button {font-size:.85rem;line-height:1.32}
+  #findings {padding:9px 12px;gap:6px 9px}
+  #findings p {font-size:.86rem}
+  .jumpList span {display:none}
+  .jumpList button {padding:4px 10px}
+}
+@media(max-width:819px) {
+  .player.withNotes {
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"controls" "roll" "parts" "notes" "summary";
+    grid-template-rows:auto minmax(142px,1fr) auto auto auto;
+    height:clamp(0px,calc(100svh - 16px),910px);min-height:min-content
+  }
+  .withNotes .transport {padding:6px 10px;gap:7px}
+  .withNotes #play {width:37px;height:37px}
+  .withNotes .square {min-height:33px;width:32px}
+  .withNotes .cluster {gap:4px}
+  .withNotes .choice {padding:2px}
+  .withNotes .choice button {min-height:32px;font-size:.85rem;padding:0 6px}
+  .withNotes #editor {height:100%}
+  .withNotes .footline {padding:5px 9px 7px;gap:4px}
+  .withNotes .legend {gap:4px}
+  .withNotes .partInfo {gap:3px 8px;min-height:18px}
+  .withNotes .legend button {min-height:28px;font-size:.77rem}
+  .withNotes .key {gap:4px}
+  .withNotes .key::before {width:10px}
+  .withNotes #partMessage {width:auto}
+  #listening {border-left:0;padding:6px 10px;display:grid;grid-template-columns:minmax(0,1fr)}
+  #listening article {grid-column:1}
+
+  .withNotes .legend {align-content:start}
+  .withNotes .footline {align-content:start}
+  .issueNav h2,#findings h2 {font-size:.96rem}
+  #listening h3 {font-size:.94rem;margin-bottom:5px;line-height:1.25}
+  #noteHint {font-size:.78rem;margin:0 0 4px}
+  #listening article button {padding:5px 7px;min-height:30px}
+  #listening article button+button {margin-top:3px}
+  #findings {display:grid;grid-template-columns:1fr auto;padding:8px 11px}
+  #findings p {grid-column:1/-1;line-height:1.3;font-size:.83rem}
+  .jumpList {grid-column:1/-1;flex-wrap:nowrap;justify-content:space-between;gap:4px}
+  .jumpList button {flex:1;min-height:30px;padding:3px 4px}
+}
+@media(max-width:680px) {
+  .withNotes .legend {min-height:60px}
+  .withNotes #count {display:none}
+  .withNotes .partInfo {flex-wrap:nowrap;min-height:21px;font-size:.74rem}
+  .withNotes #partMessage {text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+  #listening h3 {margin-top:3px}
+  #findings {padding:7px 10px}
+}
+@media(max-width:540px) {
+  .withNotes .transport {gap:3px}
+  .withNotes .partInfo {min-height:16px}
+  .withNotes .legend button {font-size:.74rem;padding:3px 5px}
+  #listening h3 {font-size:.9rem}
+  #noteHint {display:none}
+  #listening article button {font-size:.8rem;padding:4px 6px;line-height:1.27}
+  .issueNav button {min-height:31px;min-width:34px}
+  #findings h2 {font-size:.88rem;line-height:1.2}
+  #findings {gap:5px 8px}
+  #findings p {font-size:.8rem}
+  .jumpList time {font-size:.78rem}
+}
+@media(max-width:680px) and (max-height:750px) {
+  .withNotes .transport {padding:3px 7px;gap:3px}
+  .withNotes #play {min-height:34px;height:34px}
+  .withNotes .choice button {min-height:27px}
+  .withNotes .legend button {min-height:25px;padding:2px 4px}
+  .withNotes .legend {min-height:54px}
+  .withNotes .footline {padding:4px 7px}
+  #listening {padding:4px 7px}
+  #listening article button {padding:3px 5px;line-height:1.22;min-height:25px}
+  #listening h3 {font-size:.86rem}
+  #findings {padding:5px 7px;gap:4px 6px}
+  #findings h2 {font-size:.85rem}
+  #findings p {line-height:1.24;font-size:.79rem}
+  .jumpList button {min-height:27px}
+}
+@media(max-width:680px) and (max-height:665px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.92}
+}
+@media(max-width:680px) and (max-height:620px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.85}
+  .player.withNotes {grid-template-rows:auto minmax(122px,1fr) auto auto auto}
+}
+@media(max-width:680px) and (max-height:600px) {
+  .withNotes .partInfo {display:none}
+}
+
+#listening article p {font-size:.9rem;line-height:1.39;color:#e0e8f5;margin:10px 2px 0}
+#findings {display:grid;grid-template-columns:auto 1fr;gap:7px 13px}
+.jumpList {justify-self:end;gap:5px}
+.jumpList button {font-size:.79rem;padding:3px 7px;min-height:31px;gap:5px}
+#conclusion,#findings h3,#proposals {grid-column:1/-1}
+#findings h3 {font-size:.92rem;line-height:1.3;color:var(--mint);margin:2px 0 0}
+#proposals {display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:16px}
+#proposals p {font-size:.87rem;line-height:1.36}
+#proposals b {color:white;margin-right:4px}
+#proposals p+p {padding-left:14px;border-left:1px solid #36465a}
+@media (max-width:1190px) {
+  .jumpList span {display:none}
+  .jumpList button {padding:3px 10px}
+}
+@media(max-width:1060px) {
+  #listening article p {font-size:.84rem;margin-top:6px}
+  #proposals p {font-size:.83rem}
+  #findings {gap:5px 8px;padding:9px 10px}
+  .withNotes .footline {padding:6px 8px}
+}
+@media(min-width:820px) and (max-height:770px) {
+  .player.withNotes {grid-template-rows:auto minmax(215px,1fr) auto auto}
+  .withNotes .transport {padding:5px 12px}
+  #findings {gap:5px 8px;padding:8px 12px}
+  #listening {padding:7px 12px}
+  #listening article button {min-height:30px;padding:5px 8px;font-size:.86rem;line-height:1.3}
+  #listening article p {margin-top:7px;font-size:.86rem;line-height:1.32}
+  #noteHint {margin-bottom:7px}
+}
+@media(max-width:819px) {
+  #findings {grid-template-columns:minmax(0,1fr);gap:4px;}
+  .jumpList {grid-row:2;justify-self:stretch}
+  #findings h3 {font-size:.84rem}
+  #proposals {display:block}
+  #proposals p+p {padding:0;border:0;margin-top:3px}
+  #listening article p,#proposals p {font-size:.82rem;line-height:1.28}
+  #listening article p {margin:6px 2px 0}
+  .jumpList button {padding:2px;min-height:27px}
+}
+@media(max-width:540px) {
+  #proposals p,#listening article p {font-size:.79rem;line-height:1.23}
+  #findings {padding:5px 8px}
+}
+@media(max-width:680px) and (max-height:730px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.92}
+}
+@media(max-width:680px) and (max-height:660px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.86}
+  .player.withNotes {grid-template-rows:auto minmax(120px,1fr) auto auto auto}
+}
+@media(max-width:819px) {
+  #listening {padding:4px 8px}
+  #listening article button {padding:3px 5px;min-height:26px}
+  #noteHint {display:none}
+  #proposals p {line-height:1.22}
+  .withNotes .legend {min-height:0}
+  .withNotes .legend.interactive {gap:4px}
+  #findings .jumpList {gap:4px}
+  #findings {gap:3px;padding:5px 8px}
+  #findings h3 {font-size:.8rem}
+  #listening article p {margin-top:4px}
+}
+@media(max-width:819px) and (max-height:890px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.92}
+  .withNotes .transport {padding:4px 7px}
+  .withNotes .footline {padding:4px 8px}
+  .withNotes .partInfo {min-height:0}
+  .withNotes #count {display:none}
+  .withNotes .legend.interactive {flex-wrap:nowrap;overflow:auto}
+  .withNotes .legend button {min-height:26px}
+  #listening article button {line-height:1.21}
+  #findings p,#findings h3 {line-height:1.22}
+  .player.withNotes {grid-template-rows:auto minmax(120px,1fr) auto auto auto}
+}
+@media(max-width:819px) and (max-height:890px) {
+  .withNotes .legend.interactive button {flex:none;white-space:nowrap}
+}
+@media(max-width:819px) and (max-height:760px) {
+  .issueNav h2,#issueCount {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .issueNav {gap:4px}
+  .issueNav .jumpList {flex:1;min-width:0}
+  .issueNav .jumpList button {min-width:0;min-height:28px;padding:0 1px}
+  .issueNav button {min-height:28px;min-width:27px}
+  .issueNav time {font-size:.78rem!important;margin:0!important}
+  .withNotes .footline {gap:1px}
+  #listening h3 {margin-bottom:3px}
+  #listening article p,#findings p,#proposals p {line-height:1.2;font-size:.78rem}
+  #findings h3 {font-size:.76rem;letter-spacing:-.01em;margin:0}
+}
+@media (max-width:819px) and (max-height:700px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.89}
+  #listening article button {font-size:.78rem}
+}
+@media (max-width:365px) and (max-height:650px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.85}
+}
+@media (max-width:350px) and (max-height:610px) {
+  .withNotes .transport,.withNotes .footline,#listening,#findings {zoom:.82}
+  .withNotes .transport {flex-wrap:nowrap}
+  .withNotes .readout {display:none}
+  .withNotes .cluster .square {width:26px}
+  .withNotes .choice button {font-size:.76rem;padding:0 4px}
+  .withNotes .choice {gap:0}
+  .withNotes #play {width:31px}
+  .withNotes .cluster {width:auto}
+  .withNotes .choice {flex:1}
+  .withNotes .choice button {min-height:25px}
+  .player.withNotes {grid-template-rows:auto minmax(110px,1fr) auto auto auto}
+}
+#hearPiano {display:inline;min-height:0;border:0;padding:0;color:#c3a4ff;font:600 .95em var(--mono);text-decoration:underline;text-underline-offset:2px}
+#hearPiano:hover {color:white}
+@media(max-width:375px) and (max-height:680px) {
+ #listening article button {padding:2px 5px;min-height:24px}
+ #findings {gap:2px;padding:4px 6px}
+ #listening h3 {font-size:.83rem}
+ #listening article p {margin-top:3px}
+}
+@media(max-width:350px) and (max-height:610px) {
+  #listening article button+button {margin-top:2px}
+  #listening h3 {margin-top:2px;margin-bottom:2px}
+  #listening {padding:3px 6px}
+  #findings h3 {font-size:.73rem}
+}
 </style>
 </head>
 <body>
@@ -259,6 +520,7 @@ footer {color:var(--muted);margin-top:23px}
       <p id="compareTitle"><strong>MulTTiPop · 60.19 s</strong><small>Time from first audio analysis to final MIDI save</small></p>
       <button aria-pressed="false" data-model="Astra Ultra"><strong>Astra Ultra</strong><small>Vocal line · Flute</small></button>
       <button aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
+      <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">Why do the same four bass pitches score differently at 0:13? ↓</a></p>
       <details>
         <summary>Scoring · 3 reference tracks, 366 notes</summary>
         <p>Both transcriptions cover six parts. The MulTTiPop reference has a soloist and two backing parts. Any extra notes count as false positives, even if you can hear them in the mix.</p>
@@ -298,6 +560,73 @@ footer {color:var(--muted);margin-top:23px}
       </div>
       <div class="legend" id="legend" role="group" aria-label="MIDI parts"><button id="nextNote" hidden></button></div>
     </div>
+    <section id="listening" aria-label="Listening notes" hidden>
+      <div class="issueNav">
+        <h2 id="listeningTitle">One listener’s notes</h2>
+        <button id="prevIssue" aria-label="Previous issue" title="Previous issue">‹</button>
+        <span id="issueCount" aria-live="polite"></span>
+        <button id="nextIssue" aria-label="Next issue" title="Next issue">›</button>
+      </div>
+      <p id="noteHint">Select a line to set the playhead, then press Play.</p>
+      <article data-at="1" data-end="5.8" data-tone="voice">
+        <h3><time>0:01</time> Vocal and string doubling in the ground truth</h3>
+        <button data-play="original"><b>Original</b> Follow the opening vocal phrase.</button>
+        <button data-play="gt" data-part="voice"><b>GT · Soloist</b> Piano plays the vocal melody.</button>
+        <button data-play="gt" data-part="strings"><b>GT · Strings</b> Hear the same tune at the same time.</button>
+        <p>Across the clip, strings double 114 of 116 GT vocal notes at the same pitch and onset. A single vocal line can match only one copy.</p>
+      </article>
+      <article data-at="2.2" data-end="7.2" data-tone="keys" hidden>
+        <h3><time>0:02</time> Piano chords and the missing upper melody</h3>
+        <button data-play="original"><b>Original</b> I hear chords and a high tune, possibly on electric piano.</button>
+        <button data-play="ultra" data-part="keys"><b>Ultra</b> I hear the chords but little of the upper line.</button>
+        <button data-play="extra" data-part="keys"><b>Extra High</b> The chords come through here too. The upper line has gaps.</button>
+        <button data-play="gt"><b>Ground truth</b> The piano plays the vocal melody, leaving out the accompaniment.</button>
+        <p>All piano backing notes count as false positives across the clip (137 for Ultra, 300 for Extra High). Neither score shows how much of the upper line Astra missed.</p>
+      </article>
+      <article data-at="13.3" data-end="19.8" data-tone="bass" hidden>
+        <h3><time>0:13</time> Instrument assignments and octave differences</h3>
+        <button data-play="original"><b>Original</b> I hear the bass line but can’t pick out a cello.</button>
+        <button data-play="gt" data-part="bass"><b>GT · Cello</b> G2–C2–E2–A2</button>
+        <button data-play="ultra" data-part="bass"><b>Ultra · Bass</b> G2–C3–E3–A2</button>
+        <button data-play="extra" data-part="bass"><b>Extra High · Double Bass</b> G2–C3–E3–A2</button>
+        <p>Extra High gets 2 of 4 onset matches and Ultra gets none. The scorer groups double bass and cello as Strings but labels Ultra’s part Bass. An octave shift would align C and E but lose G and A.</p>
+      </article>
+      <article data-at="32.9" data-end="37.1" data-tone="strings" hidden>
+        <h3><time>0:33</time> How the ground truth simplifies the string arrangement</h3>
+        <button data-play="original"><b>Original</b> The strings start quietly behind the piano and come forward here.</button>
+        <button data-play="ultra" data-part="strings"><b>Ultra</b> Listen for the sustained chords.</button>
+        <button data-play="extra" data-part="strings"><b>Extra High</b> Listen for the moving inner voices.</button>
+        <button data-play="gt" data-part="strings"><b>GT · Strings</b> I hear mainly a melodic outline.</button>
+        <p>Both models capture harmony I hear in the recording. Even with the right instrument label, F1 penalizes chord tones that the GT leaves out.</p>
+      </article>
+      <article data-at="36.9" data-end="41.5" data-tone="voice" hidden>
+        <h3><time>0:37</time> Vocal dynamics, pitch bends and the quantized ground truth</h3>
+        <button data-play="original"><b>Original</b> Hear the singer slide into a note and let it fade.</button>
+        <button data-play="ultra" data-part="voice"><b>Ultra</b> The flute follows the vocal melody and slides almost perfectly.</button>
+        <button data-play="extra" data-part="voice"><b>Extra High</b> I hear the phrasing even without bends. Both may miss quiet notes.</button>
+        <button data-play="gt" data-part="voice"><b>GT · Soloist</b> Heavy pitch quantization and flat dynamics leave a rough sketch of the tune.</button>
+        <p>Both F1 scores ignore pitch bends and dynamics. Compare the slides and fades with the original vocal.</p>
+      </article>
+      <article data-at="49.5" data-end="52.5" data-tone="upper" hidden>
+        <h3><time>0:50</time> A woodwind-like sound and the string lines in all three MIDI versions</h3>
+        <button data-play="original"><b>Original</b> I hear a flute-like reply above the accompaniment.</button>
+        <button data-play="ultra" data-part="upper"><b>Ultra · Upper strings</b> B4–A4–B4–G4</button>
+        <button data-play="extra" data-part="violin"><b>Extra High · Violin</b> B4–A4–B4–G4, then G5</button>
+        <button data-play="gt" data-part="strings"><b>GT · Strings</b> B4–A4–B4–G4, then D5</button>
+        <p>None has a separate woodwind part. Does the flute-like sound double these four string notes, or did all three miss a distinct line?</p>
+      </article>
+    </section>
+    <section id="findings" aria-labelledby="scoreTitle" hidden>
+      <h2 id="scoreTitle">What the MulTTiPop scores can tell us</h2>
+      <div class="jumpList" role="group" aria-label="Cue a passage"></div>
+      <p id="conclusion">At <button id="hearPiano">0:02</button>, I hear piano chords missing from the GT. Deleting either model’s entire piano part would raise both F1 scores here. Check disputed notes against the recording.</p>
+      <h3>Proposed evaluation · Keep the 50 ms onset tolerance</h3>
+      <div id="proposals">
+        <p><b>Doubling</b> In melody F1, count a consistently doubled line once per MIDI. Keep distinct chord tones.</p>
+        <p><b>Instruments</b> Report instrument-agnostic onset F1. Rescore with one fixed role per track. Allow shared roles but keep vocals separate.</p>
+        <p><b>Octaves</b> Report the octave error rate for onset and pitch-class matches, plus the F1 change with one fixed octave shift per mapped track.</p>
+      </div>
+    </section>
   </section>
   <footer>
     <div class="credits">
@@ -517,7 +846,88 @@ function position() {
   const t=Math.max(offset,audio.currentTime-origin);
   return looping ? t%duration : Math.min(t,duration);
 }
+const player=$('.player'), listening=$('#listening'), findings=$('#findings');
+const issues=[...listening.querySelectorAll('article')], jumpList=$('.jumpList');
+const tones={bass:colours.Bass,voice:colours['Lead Vocal'],keys:colours.Keys,strings:colours.Strings,
+             upper:colours['Upper strings'],violin:colours.Violin};
+let issueIndex=0, passage=null;
+function showIssue(index) {
+  issueIndex=index;
+  $('#issueCount').textContent=(index+1)+' / '+issues.length;
+  issues.forEach((section,i)=>{
+    section.hidden=i!==index;
+    const jump=jumpList.children[i];
+    if(i===index) jump.setAttribute('aria-current','true');
+    else jump.removeAttribute('aria-current');
+  });
+}
+function showPassage(sentence) {
+  passage?.removeAttribute('aria-current');
+  passage=sentence;
+  if(sentence) {
+    showIssue(issues.indexOf(sentence.parentElement));
+    sentence.setAttribute('aria-current','true');
+  }
+}
+function revealPlayer() {
+  const bounds=player.getBoundingClientRect();
+  if(bounds.top<0 || bounds.bottom>innerHeight) {
+    player.scrollIntoView({block:bounds.height>innerHeight?'start':'center'});
+  }
+}
+async function cueSentence(sentence) {
+  if(data?.base!==excerpt) return;
+  const target=sentence.dataset.play;
+  const i=target==='ultra' ? files.indexOf(excerpt) :
+          target==='extra' ? files.indexOf(excerpt+'-astra-extra-high') : selected;
+  pauseAt(position());
+  sentence.setAttribute('aria-busy','true');
+  try {
+    await loadTrack(i,target==='gt'?2:target==='original'?0:1,sentence);
+  } finally {
+    sentence.removeAttribute('aria-busy');
+  }
+}
+function cueIssue(index) {
+  const i=(index+issues.length)%issues.length;
+  return cueSentence(issues[i].querySelector('[data-play="original"]'));
+}
+const topics=['Doubling','Piano','Octaves','Strings','Vocals','Woodwind'];
+issues.forEach((section,i)=>{
+  const tone=tones[section.dataset.tone];
+  section.style.setProperty('--tone',tone);
+  for(const sentence of section.querySelectorAll('button')) {
+    sentence.style.setProperty('--tone',tones[sentence.dataset.part] || tone);
+    sentence.onclick=()=>cueSentence(sentence);
+  }
+  const jump=document.createElement('button');
+  jump.style.setProperty('--tone',tone);
+  jump.append(section.querySelector('time').cloneNode(true));
+  const label=document.createElement('span');
+  label.textContent=topics[i];
+  jump.append(label);
+  jump.title=section.querySelector('h3').textContent;
+  jump.setAttribute('aria-label',jump.title);
+  jump.onclick=()=>cueIssue(i);
+  jumpList.append(jump);
+});
+$('#prevIssue').onclick=()=>cueIssue(issueIndex-1);
+$('#nextIssue').onclick=()=>cueIssue(issueIndex+1);
+showIssue(0);
+
+function placeJumps() {
+  const tight=matchMedia('(max-width:819px) and (max-height:760px)').matches;
+  const target=tight?$('.issueNav'):findings;
+  if(jumpList.parentElement!==target) target.insertBefore(jumpList,tight?$('#nextIssue'):$('#conclusion'));
+}
+placeJumps();
+window.addEventListener('resize',placeJumps);
+$('#hearPiano').onclick=()=>cueIssue(1);
 function pageAt(t) {
+  if(passage) {
+    const at=Number(passage.parentElement.dataset.at);
+    if(t>=at && t<Math.floor(at)+pageSize) return Math.floor(at);
+  }
   // Keep a subsecond tail on the preceding page.
   const lastStart=Math.max(0,Math.floor((duration-1)/pageSize)*pageSize);
   return Math.min(Math.floor(t/pageSize)*pageSize,lastStart);
@@ -543,7 +953,11 @@ function moveCursor() {
   if(pageAt(t)!==pageStart) draw();
   else paintCursor(t);
   if(voice) {
-    if(t>=duration) pauseAt(duration);
+    const end=passage ? Number(passage.parentElement.dataset.end) : duration;
+    if(t>=end) {
+      pauseAt(end);
+      if(passage && looping) start();
+    }
     else frame=requestAnimationFrame(moveCursor);
   }
 }
@@ -595,7 +1009,8 @@ function swapBuffer() {
 function start() {
   if(!data || voice) return;
   if(audio.state!=='running') audio.resume().catch(()=>pauseAt(offset));
-  if(offset>=duration) offset=0;
+  if(passage && offset>=Number(passage.parentElement.dataset.end)) offset=Number(passage.parentElement.dataset.at);
+  else if(offset>=duration) offset=0;
   const when=audio.currentTime+.008;
   origin=when-offset;
   playBuffer(when,offset);
@@ -604,9 +1019,13 @@ function start() {
 }
 function seek(t) {
   if(!data) return;
+  if(passage) {
+    showPassage(null);
+    draw();
+  }
   const active=!!voice;
   pauseAt(Math.min(duration,Math.max(t,0)));
-  if(active && offset<duration) start();
+  if(active && offset<duration && data.base!==excerpt) start();
 }
 play.onclick=()=>voice ? pauseAt(position()) : start();
 $('#restart').onclick=()=>seek(0);
@@ -629,8 +1048,9 @@ function draw() {
   const t=position(), extended=duration>pageSize;
   pageStart=pageAt(t);
   pageLength=pageStart===pageAt(duration)?duration-pageStart:pageSize;
-  const small=w<550, top=30;
+  const small=w<550, top=h<177 ? 21 : 30;
   waveformEnd=(small?100:119)-(extended?14:0);
+  if(data.base===excerpt && h<300) waveformEnd=h<177?44:Math.round(h*.30);
   roll=waveformEnd+(extended?top:0);
   editor.style.setProperty('--roll-cursor',(waveformEnd+21)+'px');
   overviewCursor.style.height=(waveformEnd-21)+'px';
@@ -678,7 +1098,7 @@ function draw() {
       rect(axis,y,w-axis,step,'#0a101a');
       rect(0,y,axis*.37,step,'#0c121c');
     }
-    if(p%12===0) {
+    if(p%12===0 && (step>1 || p%24===0)) {
       rect(0,Math.round(y+step),w,1,'#344154');
       label(pitchName(p),axis-9,Math.min(keysEnd-7,Math.max(roll+8,y+step/2)));
     }
@@ -732,6 +1152,16 @@ function draw() {
     rect(start,top,end-start,waveformEnd-top,'#65e6c338');
     ctx.strokeStyle='#65e6c3';
     ctx.strokeRect(start,top,end-start,waveformEnd-top);
+  }
+  if(passage) {
+    const {at,end}=passage.parentElement.dataset;
+    const tone=passage.style.getPropertyValue('--tone');
+    rect(fullX(at),waveformEnd-5,fullX(end)-fullX(at),5,tone);
+    const left=Math.max(axis,xAt(at)),right=Math.min(axis+span,xAt(end));
+    if(right>left) {
+      rect(left,roll,right-left,h-roll,tone+'16');
+      rect(left,roll-3,right-left,3,tone);
+    }
   }
   ctx.save();
   ctx.beginPath();
@@ -818,7 +1248,7 @@ editor.onclick=event=>{
 document.addEventListener('keydown',event=>{
   if(event.ctrlKey || event.altKey || event.metaKey) return;
   const key=event.key.toLowerCase();
-  if(key===' ' && !event.target.closest('a, summary, button')) {
+  if(key===' ' && (!event.target.closest('a, summary, button') || event.target.closest('#listening, .jumpList, #hearPiano'))) {
     event.preventDefault();
     if(!event.repeat) play.click();
   } else if(key==='a' || key==='b') selectSource(key==='a'?0:1);
@@ -932,7 +1362,7 @@ function reflectSelection(note='') {
   }
   nextNote.hidden=true;
   partMessage.textContent=note || (solo!==null ? 'Solo · '+data.parts[solo] :
-    data.interactive ? 'Select a MIDI part to solo it.' : '');
+    data.base===excerpt && matchMedia('(max-width:540px)').matches ? 'Select a line, then press Play.' : data.interactive ? 'Select a MIDI part to solo it.' : '');
   $('#download').href=data.name+'.mid';
   $('#download').download=data.name+'.mid';
   $('#download').lastChild.textContent=data.gt ? 'Download GT MIDI' : 'Download MIDI';
@@ -946,7 +1376,7 @@ async function selectPart(channel) {
   if(!data?.interactive) return;
   activateAudio();
   const id=++request;
-  const startOnLoad=channel!==null && !voice;
+  const startOnLoad=channel!==null && !voice && data.base!==excerpt;
   if(channel!==null && !data.solos) {
     syncLink();
     partMessage.textContent='Loading MIDI parts…';
@@ -957,6 +1387,7 @@ async function selectPart(channel) {
     }
     if(id!==request) return;
   }
+  showPassage(null);
   solo=channel;
   source=data.gt?2:1;
   reflectSelection();
@@ -970,6 +1401,7 @@ function selectSource(i) {
     return;
   }
   request++;
+  showPassage(null);
   if(!i) solo=null;
   source=i;
   reflectSelection();
@@ -981,13 +1413,17 @@ function matchPart(old,current) {
   if(!role) return null;
   return current.channels.find(c=>roles[current.name]?.[c]===role) ?? null;
 }
-async function loadTrack(i,wanted) {
+async function loadTrack(i,wanted,sentence=null) {
   const id=++request;
   const base=tracks[i].closest('.comparison')?.dataset.audio ?? files[i];
   const same=clip?.base===base && data;
   const gt=wanted===2 && !!referenceParts[base];
   audio??=new (window.AudioContext || window.webkitAudioContext)();
   if(!same) {
+    listening.hidden=findings.hidden=true;
+    player.classList.remove('withNotes');
+    showPassage(null);
+    showIssue(0);
     pauseAt(0);
     data=null;
     solo=null;
@@ -1022,12 +1458,20 @@ async function loadTrack(i,wanted) {
     }
     const [original,version]=await Promise.all([session.originalReady,session.versions.get(key)]);
     if(id!==request) return;
-    const mapped=matchPart(data,version);
+    const role=sentence?.dataset.part;
+    const mapped=sentence ? (role ? version.channels.find(c=>roles[version.name][c]===role) : null)
+                          : matchPart(data,version);
+    if(mapped===undefined) throw Error('Missing MIDI part');
     if(mapped!==null) await loadParts(version);
     if(id!==request) return;
-    const reset=solo!==null && mapped===null;
+    const reset=!sentence && solo!==null && mapped===null;
+    listening.hidden=findings.hidden=base!==excerpt;
+    player.classList.toggle('withNotes',base===excerpt);
+    showPassage(sentence);
+    if(sentence) pauseAt(Number(sentence.parentElement.dataset.at));
     clip.original=original;
     selected=i;
+    if(base===excerpt) $('#referenceLimit a').href='#'+files[i]+'/notes/13';
     source=wanted;
     solo=mapped;
     data=version;
@@ -1042,6 +1486,13 @@ async function loadTrack(i,wanted) {
     play.disabled=$('#restart').disabled=cursor.hidden=false;
     overviewCursor.hidden=duration<=pageSize;
     reflectSelection(reset ? 'No matching solo. All parts selected.' : '');
+    if(sentence) {
+      const activePart=legend.querySelector('button[aria-pressed="true"]');
+      if(activePart && legend.scrollWidth>legend.clientWidth) {
+        legend.scrollLeft+=activePart.getBoundingClientRect().left-legend.getBoundingClientRect().left-(legend.clientWidth-activePart.offsetWidth)/2;
+      }
+      revealPlayer();
+    }
   } catch {
     if(id!==request) return;
     if(same) {
@@ -1052,11 +1503,17 @@ async function loadTrack(i,wanted) {
     }
   }
 }
-function openLink() {
+async function openLink() {
   const [key,mode]=location.hash.slice(1).split('/');
   const i=Math.max(0,files.indexOf(key));
   const base=tracks[i].closest('.comparison')?.dataset.audio ?? files[i];
-  loadTrack(i,mode==='gt' && referenceParts[base] ? 2 : source ? 1 : 0);
+  const bassExample=location.hash.endsWith('/notes/13');
+  const id=request+1;
+  await loadTrack(i,mode==='gt' && referenceParts[base] ? 2 : source ? 1 : 0);
+  if(id===request && data && base===excerpt && mode==='notes') {
+    await cueIssue(bassExample ? 2 : 0);
+    if(passage) history.replaceState(null,'','#'+files[i]+(bassExample ? '/notes/13' : '/notes'));
+  }
 }
 tracks.forEach((b,i)=>b.onclick=()=>{
   if(data && i===selected && !data.gt) {
@@ -1067,6 +1524,12 @@ tracks.forEach((b,i)=>b.onclick=()=>{
   if(location.hash.slice(1)===files[i]) openLink();
   else location.hash=files[i];
 });
+$('#referenceLimit a').onclick=event=>{
+  if(location.hash===event.currentTarget.hash) {
+    event.preventDefault();
+    cueIssue(2);
+  }
+};
 window.addEventListener('hashchange',openLink);
 openLink();
 </script>
