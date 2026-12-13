@@ -9,7 +9,7 @@
 """Run python evaluate.py to score all six demo predictions with a reference.
 
 Requires mido, numpy and mir_eval. The default inputs are the published MIDI
-pairs, with time zero at the start of each audio excerpt. An optional reference
+pairs, with time zero at the start of each recording or excerpt. An optional reference
 path (or - for stdin) scores only the two 60.19 s MulTTiPop predictions.
 """
 
@@ -227,8 +227,9 @@ def _true_positives(ref, pred, onset_tolerance, offset_ratio):
 
 
 def compute_track_metrics(pred_notes, ref_notes, duration,
-                          vocabulary=GM_INSTR_CLASS_PLUS, drum_groups=GM_DRUM_NOTES):
-    """Score both Multi F1 metrics at 50 ms and 100 ms onset tolerance."""
+                          vocabulary=GM_INSTR_CLASS_PLUS, drum_groups=GM_DRUM_NOTES,
+                          separate_onsets=False):
+    """Score Multi F1 and optional pitched and drum onset F1 at 50 and 100 ms."""
     pred_groups, pred_drums = group_notes(pred_notes, duration, vocabulary, drum_groups)
     ref_groups, ref_drums = group_notes(ref_notes, duration, vocabulary, drum_groups)
     # Include programs outside the vocabulary with their exact identities.
@@ -238,12 +239,15 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
     ref = _identity_pitch_intervals(ref_groups, names)
     total = len(pred[0]) + len(ref[0]) + len(pred_drums) + len(ref_drums)
 
-    def drum_arrays(notes):
+    def pitch_arrays(notes):
         intervals = np.asarray([(a, b) for a, b, _ in notes]).reshape(-1, 2)
         pitches = np.asarray([440.0 * 2 ** ((p - 69) / 12) for _, _, p in notes])
         return intervals, pitches
 
-    drum_ref, drum_pred = drum_arrays(ref_drums), drum_arrays(pred_drums)
+    drum_ref, drum_pred = pitch_arrays(ref_drums), pitch_arrays(pred_drums)
+    if separate_onsets:
+        pitched_ref = pitch_arrays([n for group in ref_groups.values() for n in group])
+        pitched_pred = pitch_arrays([n for group in pred_groups.values() for n in group])
     scores = {}
     # The original keys retain the 50 ms results. Only onset tolerance varies.
     for tolerance, suffix in ((0.05, ""), (0.10, "_100ms")):
@@ -251,6 +255,14 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
         for metric, ratio in (("multi_onset_f", None), ("multi_f", 0.2)):
             matches = _true_positives(ref, pred, tolerance, ratio) + drum_tp
             scores[metric + suffix] = 2.0 * matches / total if total else float("nan")
+        if separate_onsets:
+            pitched_tp = _true_positives(pitched_ref, pitched_pred, tolerance, None)
+            pitched_count = len(ref[0]) + len(pred[0])
+            drum_count = len(ref_drums) + len(pred_drums)
+            scores["instrument_agnostic_onset_f" + suffix] = (
+                2.0 * pitched_tp / pitched_count if pitched_count else None
+            )
+            scores["drum_onset_f" + suffix] = 2.0 * drum_tp / drum_count if drum_count else None
     return scores
 
 
@@ -262,7 +274,7 @@ def duration_of(clip):
 def evaluate(reference=None):
     scores = {}
     if reference is None:
-        # Score the exact pitches in the clipped MIDIs. The RWC-Pop full preset
+        # Score the exact pitches in the published MIDIs. The RWC-Pop full preset
         # keeps individual drum pitches. Slakh and MulTTiPop group GM drums.
         for clip, vocabulary, drums, pred_roles, ref_roles in (
             ("MAESTRO_2013_14_R1_3", {"Piano": range(8)}, None, {}, {}),
@@ -273,7 +285,10 @@ def evaluate(reference=None):
         ):
             pred = midi2note(mido.MidiFile(ROOT / (clip + ".mid")), pred_roles)
             ref = midi2note(mido.MidiFile(ROOT / (clip + "-gt.mid")), ref_roles)
-            scores[clip] = compute_track_metrics(pred, ref, duration_of(clip), vocabulary, drums)
+            scores[clip] = compute_track_metrics(
+                pred, ref, duration_of(clip), vocabulary, drums,
+                separate_onsets=clip in {"MAESTRO_2013_14_R1_3", "Slakh_Track02098"},
+            )
         reference = ROOT / (CLIP + "-gt.mid")
 
     raw = sys.stdin.buffer.read() if reference == "-" else Path(reference).read_bytes()

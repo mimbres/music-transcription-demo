@@ -145,6 +145,18 @@ footer {color:var(--muted);margin-top:23px}
 .comparison details {grid-column:1/-1;color:var(--muted);font-size:.875rem;margin:0 2px}
 .comparison summary {cursor:pointer;color:#c4d2e9}
 .comparison details p {max-width:96ch;margin-top:6px}
+#fullScores {border-collapse:collapse;margin-top:12px;text-align:left;color:#dbe7fc}
+#fullScores caption {text-align:left;font-weight:600;color:var(--mint);padding-bottom:5px}
+#fullScores :is(th,td) {padding:6px 18px 6px 0;border-bottom:1px solid var(--border)}
+#fullScores td {font:500 .85rem var(--mono);font-variant-numeric:tabular-nums}
+#fullScores th,#fullScores b {font-weight:550}
+#fullScores em {color:#a9bcd9;font-style:normal}
+@media (max-width:590px) {
+  #fullScores {font-size:.81rem;width:100%;table-layout:fixed}
+  #fullScores :is(th,td) {padding:6px 2px;overflow-wrap:anywhere}
+  #fullScores td {font-size:.76rem}
+  #fullScores em {display:block}
+}
 .comparison a {color:var(--blue)}
 #lyrics.following {grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 0;line-height:1.5}
 #lyrics.following p {border:none;word-break:keep-all;overflow-wrap:anywhere}
@@ -195,6 +207,7 @@ footer {color:var(--muted);margin-top:23px}
   .tracks svg {width:23px;height:23px}
   .tracks strong {font-size:1rem}
   .tracks small {font-size:.8rem}
+  .tracks>button small span {display:none}
   .tracks .range {font-size:.77rem}
   .comparison {gap:7px}
   .tracks .comparison button {grid-template-columns:1fr;padding:9px;align-content:start}
@@ -505,17 +518,17 @@ footer {color:var(--muted);margin-top:23px}
   </header>
   <p class="cheer"><strong>Astra 6.3, you did it! 🎉</strong> Please keep the applause to ten seconds.</p>
   <p class="intro">Compare the original audio with the prediction and, when available, the ground truth. Tap the waveform or piano roll to seek.</p>
-  <div class="tracks" role="group" aria-label="Choose an excerpt">
+  <div class="tracks" role="group" aria-label="Choose a recording">
     <p class="tolerance">50 ms onset tolerance <span>(100 ms in parentheses)</span></p>
-    <button aria-pressed="true">
+    <button aria-pressed="true" data-duration="112.8813125">
       <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="4" width="24" height="20" rx="3"/><path d="M8 16v8m6-8v8m6-8v8"/><path fill="currentColor" stroke="none" d="M6 4h4v12H6zm6 0h4v12h-4zm6 0h4v12h-4z"/></svg>
-      <span><strong>MAESTRO</strong><small>Solo piano</small></span>
-      <span class="range">0.90–10.90 s</span>
+      <span><strong>MAESTRO</strong><small><span>Solo piano · </span>Astra Extra High</small></span>
+      <span class="range">Full song · 1:52.88</span>
     </button>
-    <button aria-pressed="false">
+    <button aria-pressed="false" data-duration="78.6111875">
       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 6h24M2 14h24M2 22h24"/><path d="M6 6h6m5 8h6M9 22h9" stroke-width="5"/></svg>
-      <span><strong>Slakh</strong><small>Full mix</small></span>
-      <span class="range">0.00–10.00 s</span>
+      <span><strong>Slakh</strong><small><span>Full mix · </span>Astra Extra High</small></span>
+      <span class="range">Full song · 1:18.61</span>
     </button>
     <button aria-pressed="false">
       <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="9" y="2" width="10" height="16" rx="5"/><path d="M5 12a9 9 0 0 0 18 0M14 21v5m-5 0h10M9 8h3m-3 4h3"/></svg>
@@ -548,8 +561,14 @@ footer {color:var(--muted);margin-top:23px}
       <button aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
       <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">Why do the same four bass pitches score differently at 0:13? ↓</a></p>
       <details>
-        <summary>Scoring the four 10-second clips and the 60.19-second MulTTiPop excerpt</summary>
-        <p>Each score compares a prediction with the ground truth MIDI for that excerpt. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both scores use only onsets for drums.</p>
+        <summary>Scoring, full-song transcription times and additional onset scores</summary>
+        <p>Each score compares the prediction and ground truth over the same audio. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both scores use only onsets for drums.</p>
+        <table id="fullScores">
+          <caption>Full songs · Astra Extra High · 50 ms (100 ms)</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">MAESTRO<br>558 · Train</th><th scope="col">Slakh<br>Track02098 · Test</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p>Instrument-agnostic onset F1 matches pitch and onset across all non-drum parts. Drum F1 matches drum groups and onsets. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
         <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
         <p>On the 60.19-second MulTTiPop excerpt, each prediction covers six parts. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and both predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
         <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes and all 829 Extra High notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
@@ -561,8 +580,8 @@ footer {color:var(--muted);margin-top:23px}
       <div class="cluster">
         <button id="play" aria-label="Play" title="Play (Space)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 3v18l15-9Z"/></svg></button>
         <button class="square" id="restart" aria-label="Back to start" title="Back to start" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14m14 0L9 12l10-7Z"/></svg></button>
-        <button class="square" id="loop" title="Loop excerpt (L)" aria-label="Loop excerpt" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 3 3-3 3M3 12V9a4 4 0 0 1 4-4h12m-11 17-3-3 3-3m13-4v3a4 4 0 0 1-4 4H5"/></svg></button>
-        <div class="readout"><span id="time">0.00</span> / <span id="length">10.00</span> s</div>
+        <button class="square" id="loop" title="Loop track (L)" aria-label="Loop track" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 3 3-3 3M3 12V9a4 4 0 0 1 4-4h12m-11 17-3-3 3-3m13-4v3a4 4 0 0 1-4 4H5"/></svg></button>
+        <div class="readout"><span id="time">0.00</span> / <span id="length">112.88</span> s</div>
       </div>
       <div class="choice" role="group" aria-label="Playback source">
         <button aria-pressed="true" title="Original audio (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/></svg>Original</button>
@@ -656,30 +675,40 @@ footer {color:var(--muted);margin-top:23px}
   </section>
   <footer>
     <div class="credits">
-      <span><a href="https://magenta.withgoogle.com/datasets/maestro">MAESTRO</a> · Hawthorne et al. (2019) · <span title="ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--3.wav">2013 · 14_R1_2013_wav--3</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span>
+      <span><a href="https://magenta.withgoogle.com/datasets/maestro">MAESTRO</a> · Hawthorne et al. (2019) · <span title="ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--3.wav">Train 558 · 2013 · 14_R1_2013_wav--3</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span>
       <span><a href="https://www.slakh.com/">Slakh2100</a> · Manilow et al. (2019) · Test Track02098 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
       <span><a href="https://gclef-cmu.org/multtipop/">MulTTiPop</a> · Pruyne et al. (2026) · VMgJDdjWoqK (10 s) and nJmBk-XXgAV (60.19 s) · <a href="https://huggingface.co/datasets/gclef-cmu/multtipop">Aligned MIDI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Audio excerpts shared with permission</span>
       <span><a href="https://zenodo.org/records/18656623">RWC-Pop</a> · Goto et al. (2002) · RWC-MDB-P-2001-M02, track 5 · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></span>
       <span><a href="https://www.youtube.com/watch?v=mw5VIEIvuMI&amp;t=103s">Speechless</a> · YouTube · 1:43–1:53 · Audio excerpt shared with permission</span>
       <span><a href="https://www.youtube.com/watch?v=NHyb2IheqP0&amp;t=85s">K/DA Medley</a> · YouTube · 1:25.7–1:35.7 · Audio excerpt shared with permission</span>
       <span><a href="https://www.youtube.com/watch?v=Km71Rr9K-Bw">Ditto</a> · NewJeans · YouTube · 0:00–1:34.5 · Audio excerpt shared with permission</span>
-      <span>Ground truth comes from the datasets. The 10-second MIDI excerpts are trimmed to match the audio. The 60.19-second MulTTiPop MIDI retains the original playback instruments, including piano for the vocal melody. Solos are rendered MIDI parts with individual volume adjustment. For MAESTRO, Slakh and RWC-Pop, the listed licences cover the excerpts, MIDI and renders.</span>
+      <span>For MAESTRO and Slakh, the ground truth MIDI contains the notes used by YourMT3 for evaluation. The 10-second MulTTiPop and RWC-Pop MIDI excerpts are trimmed to match the audio. The 60.19-second MulTTiPop MIDI retains the original playback instruments, including piano for the vocal melody. Solos are rendered MIDI parts with individual volume adjustment. For MAESTRO, Slakh and RWC-Pop, the listed licences cover the audio, MIDI and renders.</span>
     </div>
   </footer>
 </main>
 <script type="application/json" id="results">
 {
   "MAESTRO_2013_14_R1_3": {
-    "multi_onset_f": 0.8775510204081632,
-    "multi_f": 0.5408163265306123,
-    "multi_onset_f_100ms": 0.8775510204081632,
-    "multi_f_100ms": 0.5408163265306123
+    "seconds": 1222.910378,
+    "multi_onset_f": 0.9477560414269275,
+    "multi_f": 0.655005753739931,
+    "instrument_agnostic_onset_f": 0.9477560414269276,
+    "drum_onset_f": null,
+    "multi_onset_f_100ms": 0.9509781357882624,
+    "multi_f_100ms": 0.6559263521288837,
+    "instrument_agnostic_onset_f_100ms": 0.9509781357882624,
+    "drum_onset_f_100ms": null
   },
   "Slakh_Track02098": {
-    "multi_onset_f": 0.4940239043824701,
-    "multi_f": 0.3904382470119522,
-    "multi_onset_f_100ms": 0.4940239043824701,
-    "multi_f_100ms": 0.3904382470119522
+    "seconds": 1032.877515,
+    "multi_onset_f": 0.6003391746749576,
+    "multi_f": 0.462408140192199,
+    "instrument_agnostic_onset_f": 0.8953191489361702,
+    "drum_onset_f": 0.9461279461279462,
+    "multi_onset_f_100ms": 0.6003391746749576,
+    "multi_f_100ms": 0.462408140192199,
+    "instrument_agnostic_onset_f_100ms": 0.8953191489361702,
+    "drum_onset_f_100ms": 0.9461279461279462
   },
   "MulTTiPop_VMgJDdjWoqK": {
     "multi_onset_f": 0.5467289719626168,
@@ -721,14 +750,28 @@ const excerpt = $('.comparison').dataset.audio;
 const results = JSON.parse($('#results').textContent);
 const percent = value => (value*100).toFixed(2)+'%';
 const files = ['MAESTRO_2013_14_R1_3','Slakh_Track02098','MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high'];
+function elapsed(seconds) {
+  const tenths=Math.round(seconds*10);
+  return Math.floor(tenths/600)+' min '+(tenths%600/10).toFixed(1)+' s';
+}
+function metricPair(result,key) {
+  if(result[key]===null) return 'N/A';
+  return '<b>'+percent(result[key])+' <em>('+percent(result[key+'_100ms'])+')</em></b>';
+}
+for(const [label,key] of [['Instrument-agnostic onset F1','instrument_agnostic_onset_f'],['Drum F1','drum_onset_f'],['Transcription time','seconds']]) {
+  const row=$('#fullScores tbody').insertRow();
+  row.innerHTML='<th scope="row">'+label+'</th>';
+  for(const file of files.slice(0,2)) {
+    const score=results[file];
+    row.insertCell().innerHTML=key==='seconds'?elapsed(score.seconds):metricPair(score,key);
+  }
+}
 tracks.forEach((button,i)=>{
   const result=results[button.dataset.model || files[i]];
   if(!result) return;
-  const {seconds}=result;
-  const pair=key=>`<b>${percent(result[key])} <em>(${percent(result[key+'_100ms'])})</em></b>`;
-  if(seconds!==undefined) {
-    const tenths=Math.round(seconds*10);
-    button.insertAdjacentHTML('beforeend',`<b class="elapsed">${Math.floor(tenths/600)} min ${(tenths%600/10).toFixed(1)} s</b>`);
+  const pair=key=>metricPair(result,key);
+  if(button.dataset.model && result.seconds!==undefined) {
+    button.insertAdjacentHTML('beforeend','<b class="elapsed">'+elapsed(result.seconds)+'</b>');
   }
   button.insertAdjacentHTML('beforeend',`
     <span class="scores">
@@ -737,10 +780,10 @@ tracks.forEach((button,i)=>{
     </span>`);
 });
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
-const instruments = [{0:'Piano'},{0:'Guitar',1:'Bass',9:'Drums'},pop,pop];
+const instruments = [{0:'Piano'},{0:'Jazz guitar',1:'Piano · Chords and fills',2:'Piano · Arpeggios',3:'Fingered bass',9:'Drums'},pop,pop];
 const referenceParts = {
-  MAESTRO_2013_14_R1_3:{0:'Piano'},
-  Slakh_Track02098:{1:'Bright piano',2:'Fretless bass',3:'Electric piano',4:'Acoustic guitar',9:'Drums'},
+  MAESTRO_2013_14_R1_3:true,
+  Slakh_Track02098:true,
   MulTTiPop_VMgJDdjWoqK:{0:'Acoustic guitar',1:'Vocal',3:'Bass',4:'Electric guitar',9:'Drums'},
   'RWC-Pop_M02_05':{0:'Distorted guitar',1:'Bass',2:'Electric piano',3:'Melody',4:'Distorted guitar (M)',
     5:'Fantasia 1',6:'Fantasia 2',7:'Pad',9:'Drums',10:'Organ',11:'Pick scrape',13:'Atomos 2',15:'Brightness'},
@@ -768,7 +811,7 @@ function noteColour(part) {
   }
   if(part==='Piano' && (data.parts[5]==='Guitar' || data.parts[5]==='Acoustic Guitar')) return colours.Keys;
   if(part==='Keys' && data.parts[2]==='Synth chords') return colours.Guitar;
-  return colours[part];
+  return colours[part] ?? partColours[data.channels.find(c=>data.parts[c]===part)];
 }
 const drums = {
   35:'Kick 2',36:'Kick',37:'Rim',38:'Snare',39:'Clap',41:'Low floor tom',42:'Hi-hat',43:'High floor tom',44:'Pedal hat',
@@ -779,7 +822,6 @@ const pitchName = p => ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B�
 const pageSize=10;
 let duration=10, pageStart=0, pageLength=10, waveformEnd, roll;
 // Keep the same playback gain on both sides of each comparison.
-const levels = tracks.map((_,i)=>i===0?10 ** (6.7/20):1);
 let selected=0, source=0, data=null, audio, voice=null, offset=0, origin=0, frame, looping=false;
 let clip=null,solo=null,request=0;
 const legend=$('#legend'), partMessage=$('#partMessage'), nextNote=$('#nextNote');
@@ -1052,7 +1094,7 @@ function playBuffer(when,t) {
   node.loopEnd=duration;
   node.connect(gain).connect(audio.destination);
   gain.gain.setValueAtTime(0,when);
-  gain.gain.linearRampToValueAtTime(levels[selected],when+.008);
+  gain.gain.linearRampToValueAtTime(1,when+.008);
   node.start(when,t);
   if(!looping) node.stop(when+duration-t);
   fadeOut(when);
@@ -1140,7 +1182,7 @@ function draw() {
   rect(0,top,axis,h-top,'#1e2839');
   const mid=(waveformEnd+top)/2;
   label(extended?'Full':'Source',axis/2,mid-7,'center','#9cbffe');
-  label(extended?'clip':'audio',axis/2,mid+7,'center','#9cbffe');
+  label(extended?(selected<2?'song':'clip'):'audio',axis/2,mid+7,'center','#9cbffe');
   if(extended) {
     rect(0,waveformEnd,w,top,'#192231');
     label('Notes',axis/2-5,waveformEnd+13,'center');
@@ -1322,8 +1364,12 @@ document.addEventListener('keydown',event=>{
   }
 });
 new ResizeObserver(draw).observe(editor);
+// Previously cached 10-second files use the same download names.
+function mediaURL(name) {
+  return files.slice(0,2).some(base=>name.startsWith(base)) ? name+'?full=1' : name;
+}
 async function readFile(name) {
-  const response=await fetch(name);
+  const response=await fetch(mediaURL(name));
   if(!response.ok) throw Error('Missing '+name);
   return response.arrayBuffer();
 }
@@ -1367,7 +1413,7 @@ async function readVersion(song,i,gt) {
   const name=gt ? song.base+'-gt' : files[i];
   const [bytes,mix]=await Promise.all([readFile(name+'.mid'),gt ? null : wav(name+'-midi.wav')]);
   const midi=notesFromMidi(bytes,song.duration);
-  const parts=gt ? referenceParts[song.base] : instruments[i] ?? midi.parts;
+  const parts=gt ? (i<2 ? midi.parts : referenceParts[song.base]) : instruments[i] ?? midi.parts;
   const channels=[...new Set(midi.notes.map(n=>n.channel))].sort((a,b)=>a-b);
   const percussion=[...new Set(midi.notes.filter(n=>n.channel===9).map(n=>n.pitch))].sort((a,b)=>b-a);
   const version={...midi,base:song.base,duration:song.duration,name,gt,channels,parts,percussion,mix,
@@ -1422,7 +1468,7 @@ function reflectSelection(note='') {
   nextNote.hidden=true;
   partMessage.textContent=note || (solo!==null ? 'Solo · '+data.parts[solo] :
     data.base===excerpt && matchMedia('(max-width:540px)').matches ? 'Select a line, then press Play.' : data.interactive ? 'Select a MIDI part to solo it.' : '');
-  $('#download').href=data.name+'.mid';
+  $('#download').href=mediaURL(data.name+'.mid');
   $('#download').download=data.name+'.mid';
   $('#download').lastChild.textContent=data.gt ? 'Download GT MIDI' : 'Download MIDI';
   swapBuffer();
@@ -1501,7 +1547,7 @@ async function loadTrack(i,wanted,sentence=null) {
     $('#download').removeAttribute('href');
     play.disabled=$('#restart').disabled=cursor.hidden=true;
     choices.forEach(b=>b.disabled=true);
-    $('#status').textContent='Loading excerpt…';
+    $('#status').textContent='Loading audio…';
     draw();
   } else {
     partMessage.textContent=gt ? 'Loading ground truth…' : 'Loading prediction…';
@@ -1558,7 +1604,7 @@ async function loadTrack(i,wanted,sentence=null) {
       partMessage.textContent='Could not load MIDI. Select it to retry.';
       syncLink();
     } else {
-      $('#status').textContent='Could not load this excerpt. Select the track to retry.';
+      $('#status').textContent='Could not load this recording. Select the track to retry.';
     }
   }
 }
