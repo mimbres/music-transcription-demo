@@ -6,11 +6,11 @@
 #
 # Modified for this demo from yourmt3-clean (clean branch). See LICENSE-YourMT3.
 # Sources: config/vocabulary.py, utils/{midi,note2event,metrics,metrics_helper}.py
-"""Run python evaluate.py to score all seven demo predictions with a reference.
+"""Run python evaluate.py to score all eight demo predictions with a reference.
 
 Requires mido, numpy and mir_eval. The default inputs are the published MIDI
 pairs, with time zero at the start of each recording or excerpt. An optional reference
-path (or - for stdin) scores only the three 60.19 s MulTTiPop predictions.
+path (or - for stdin) scores only the four 60.19 s MulTTiPop predictions.
 """
 
 import argparse
@@ -34,6 +34,7 @@ PREDICTIONS = {
     "Astra Ultra": (CLIP + ".mid", "Vocal melody"),
     "Astra Extra High": (CLIP + "-astra-extra-high.mid", "Lead Vocal"),
     "Astra High": (CLIP + "-astra-high.mid", "Lead vocal"),
+    "Astra Medium": (CLIP + "-astra-medium.mid", "Lead Vocal"),
 }
 
 DRUM_PROGRAM = 128
