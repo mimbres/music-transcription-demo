@@ -6,7 +6,7 @@
 #
 # Modified for this demo from yourmt3-clean (clean branch). See LICENSE-YourMT3.
 # Sources: config/vocabulary.py, utils/{midi,note2event,metrics,metrics_helper}.py
-"""Run python evaluate.py to score all nine demo predictions with a reference.
+"""Run python evaluate.py to score all ten demo predictions with a reference.
 
 Requires mido, numpy and mir_eval. The default inputs are the published MIDI
 pairs, with time zero at the start of each recording or excerpt. An optional reference
@@ -283,11 +283,15 @@ def evaluate(reference=None):
              POP_VOCALS, {"Vocal": SINGING_VOICE_PROGRAM}),
             ("RWC-Pop_M02_05", MT3_MIDI_PLUS_128, None, POP_VOCALS, RWC_ROLES),
         ):
-            pred = midi2note(mido.MidiFile(ROOT / (clip + ".mid")), pred_roles)
             ref = midi2note(mido.MidiFile(ROOT / (clip + "-gt.mid")), ref_roles)
-            scores[clip] = compute_track_metrics(
-                pred, ref, duration_of(clip), vocabulary, drums,
-            )
+            predictions = [clip]
+            if clip == "Slakh_Track02098":
+                predictions.append(clip + "-audio-only")
+            for name in predictions:
+                pred = midi2note(mido.MidiFile(ROOT / (name + ".mid")), pred_roles)
+                scores[name] = compute_track_metrics(
+                    pred, ref, duration_of(clip), vocabulary, drums,
+                )
         reference = ROOT / (CLIP + "-gt.mid")
 
     raw = sys.stdin.buffer.read() if reference == "-" else Path(reference).read_bytes()
