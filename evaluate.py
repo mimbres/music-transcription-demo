@@ -231,7 +231,7 @@ def _true_positives(ref, pred, onset_tolerance, offset_ratio):
 
 def compute_track_metrics(pred_notes, ref_notes, duration,
                           vocabulary=GM_INSTR_CLASS_PLUS, drum_groups=GM_DRUM_NOTES):
-    """Score Multi F1 and instrument-agnostic pitched and drum onset F1 at 50 and 100 ms."""
+    """Score Multi F1, pitched onsets with and without instrument labels, and drums."""
     pred_groups, pred_drums = group_notes(pred_notes, duration, vocabulary, drum_groups)
     ref_groups, ref_drums = group_notes(ref_notes, duration, vocabulary, drum_groups)
     # Include programs outside the vocabulary with their exact identities.
@@ -239,7 +239,9 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
     names = list(vocabulary) + sorted(extra)
     pred = _identity_pitch_intervals(pred_groups, names)
     ref = _identity_pitch_intervals(ref_groups, names)
-    total = len(pred[0]) + len(ref[0]) + len(pred_drums) + len(ref_drums)
+    pitched_count = len(ref[0]) + len(pred[0])
+    drum_count = len(ref_drums) + len(pred_drums)
+    total = pitched_count + drum_count
 
     def pitch_arrays(notes):
         intervals = np.asarray([(a, b) for a, b, _ in notes]).reshape(-1, 2)
@@ -253,12 +255,15 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
     # The original keys retain the 50 ms results. Only onset tolerance varies.
     for tolerance, suffix in ((0.05, ""), (0.10, "_100ms")):
         drum_tp = _true_positives(drum_ref, drum_pred, tolerance, None)
-        for metric, ratio in (("multi_onset_f", None), ("multi_f", 0.2)):
-            matches = _true_positives(ref, pred, tolerance, ratio) + drum_tp
-            scores[metric + suffix] = 2.0 * matches / total if total else float("nan")
+        onset_tp = _true_positives(ref, pred, tolerance, None)
+        offset_tp = _true_positives(ref, pred, tolerance, 0.2)
+        scores["multi_onset_f" + suffix] = 2.0 * (onset_tp + drum_tp) / total if total else float("nan")
+        scores["multi_f" + suffix] = 2.0 * (offset_tp + drum_tp) / total if total else float("nan")
+        # Use the same non-drum notes as Note F1, keeping instrument groups for matching.
+        scores["multi_onset_f_no_drums" + suffix] = (
+            2.0 * onset_tp / pitched_count if pitched_count else None
+        )
         pitched_tp = _true_positives(pitched_ref, pitched_pred, tolerance, None)
-        pitched_count = len(ref[0]) + len(pred[0])
-        drum_count = len(ref_drums) + len(pred_drums)
         scores["instrument_agnostic_onset_f" + suffix] = (
             2.0 * pitched_tp / pitched_count if pitched_count else None
         )

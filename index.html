@@ -509,7 +509,7 @@ footer {color:var(--muted);margin-top:23px}
   #findings h3 {font-size:.73rem}
 }
 .tracks .scores {gap:4px}
-.tracks .scores span {font-size:clamp(.73rem,1.1vw,.8rem);line-height:1.25;gap:1px 4px}
+.tracks .scores span {text-wrap:balance;font-size:clamp(.73rem,1.1vw,.8rem);line-height:1.25;gap:1px 4px}
 .tracks .scores b {font-size:clamp(.75rem,1.15vw,.82rem);letter-spacing:-.015em}
 @media(max-width:400px) and (max-height:700px) {
   #listening article button {padding-block:1px;min-height:23px}
@@ -528,7 +528,7 @@ footer {color:var(--muted);margin-top:23px}
 .tracks .condition {grid-column:1/-1;color:var(--mint);font-size:.88rem}
 .tracks .runtime {grid-column:1/-1;color:#dbe7fc;font:550 .78rem var(--mono)}
 @media(max-width:1100px) and (min-width:706px) {
-  .tracks>button:first-of-type .scores {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tracks>button:first-of-type .scores {grid-template-columns:repeat(5,minmax(0,1fr))}
   .tracks>button:first-of-type .scores span {display:grid}
 }
 @media(max-width:590px) {
@@ -604,14 +604,14 @@ footer {color:var(--muted);margin-top:23px}
       <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">How do instrument labels and octaves affect the score at 0:13? ↓</a></p>
       <details>
         <summary>Scoring and full-song transcription times</summary>
-        <p>Each score compares the prediction and ground truth over the same audio. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both scores use only onsets for drums.</p>
+        <p>Each score compares the prediction and ground truth over the same audio. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both include drums and score them by onset alone.</p>
         <p>Both Slakh runs used the same 78.61 s mix (Track02098, test). In Audio only, Astra could replay unmodified excerpts and had to commit to the notes before MIDI conversion. In Audio + DSP, it could also analyze the signal and listen to a synthesized draft.</p>
         <table id="fullScores">
           <caption>Full songs · Astra Extra High · 50 ms (100 ms)</caption>
           <thead><tr><th scope="col">Metric</th><th scope="col">MAESTRO<br>558 · Train</th><th scope="col">Slakh<br>Audio + DSP</th><th scope="col">Slakh<br>Audio only</th></tr></thead>
           <tbody></tbody>
         </table>
-        <p>Note F1 matches pitch and onset across all non-drum parts, ignoring instrument labels. Drum F1 matches onsets within each drum group or exact drum pitch, depending on the dataset. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
+        <p>Multi onset F1 (no drums) matches pitch, onset and instrument group on non-drum notes. Note F1 scores those same notes without checking the instrument group. Drum F1 matches onsets within each drum group or exact drum pitch, depending on the dataset. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
         <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
         <p>On the 60.19-second MulTTiPop excerpt, Low has four parts and High has five. Ultra, Extra High and Medium each have six. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all five predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
         <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes, all 690 High notes, all 1,006 Medium notes and all 729 Low notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
@@ -728,11 +728,11 @@ footer {color:var(--muted);margin-top:23px}
     <section id="findings" aria-labelledby="scoreTitle" hidden>
       <h2 id="scoreTitle">What the MulTTiPop scores can tell us</h2>
       <div class="jumpList" role="group" aria-label="Cue a passage"></div>
-      <p id="conclusion">At <button id="hearPiano">0:02</button>, I hear piano chords absent from the GT. Omitting them raises both Multi F1 scores.</p>
+      <p id="conclusion">At <button id="hearPiano">0:02</button>, I hear piano chords absent from the GT. Omitting them raises the Multi F1 scores.</p>
       <h3>Proposed evaluation · Keep the 50 ms onset tolerance</h3>
       <div id="proposals">
         <p><b>Doubling</b> In melody F1, count a consistently doubled line once per MIDI. Keep distinct chord tones.</p>
-        <p><b>Instruments</b> Compare Note F1 with Multi onset F1. Rescore with one fixed role per track. Allow shared roles but keep vocals separate.</p>
+        <p><b>Instruments</b> Compare Note F1 with Multi onset F1 (no drums). Rescore with one role per track. Allow shared roles but keep vocals separate.</p>
         <p><b>Octaves</b> Report the octave error rate for onset and pitch-class matches, plus the F1 change with one fixed octave shift per mapped track.</p>
       </div>
     </section>
@@ -761,7 +761,9 @@ footer {color:var(--muted);margin-top:23px}
     "multi_onset_f_100ms": 0.9509781357882624,
     "multi_f_100ms": 0.6559263521288837,
     "instrument_agnostic_onset_f_100ms": 0.9509781357882624,
-    "drum_onset_f_100ms": null
+    "drum_onset_f_100ms": null,
+    "multi_onset_f_no_drums": 0.9477560414269275,
+    "multi_onset_f_no_drums_100ms": 0.9509781357882624
   },
   "Slakh_Track02098": {
     "seconds": 1032.877515,
@@ -772,7 +774,9 @@ footer {color:var(--muted);margin-top:23px}
     "multi_onset_f_100ms": 0.6003391746749576,
     "multi_f_100ms": 0.462408140192199,
     "instrument_agnostic_onset_f_100ms": 0.8953191489361703,
-    "drum_onset_f_100ms": 0.9461279461279462
+    "drum_onset_f_100ms": 0.9461279461279462,
+    "multi_onset_f_no_drums": 0.425531914893617,
+    "multi_onset_f_no_drums_100ms": 0.425531914893617
   },
   "Slakh_Track02098-audio-only": {
     "seconds": 551.455365,
@@ -783,7 +787,9 @@ footer {color:var(--muted);margin-top:23px}
     "multi_onset_f_100ms": 0.23323615160349853,
     "multi_f_100ms": 0.21341107871720116,
     "instrument_agnostic_onset_f_100ms": 0.07072368421052631,
-    "drum_onset_f_100ms": 0.7134268537074149
+    "drum_onset_f_100ms": 0.7134268537074149,
+    "multi_onset_f_no_drums": 0.03618421052631579,
+    "multi_onset_f_no_drums_100ms": 0.03618421052631579
   },
   "MulTTiPop_VMgJDdjWoqK": {
     "multi_onset_f": 0.5467289719626168,
@@ -793,7 +799,9 @@ footer {color:var(--muted);margin-top:23px}
     "instrument_agnostic_onset_f": 0.46846846846846846,
     "drum_onset_f": 0.968421052631579,
     "instrument_agnostic_onset_f_100ms": 0.4924924924924925,
-    "drum_onset_f_100ms": 0.968421052631579
+    "drum_onset_f_100ms": 0.968421052631579,
+    "multi_onset_f_no_drums": 0.4264264264264264,
+    "multi_onset_f_no_drums_100ms": 0.45645645645645644
   },
   "RWC-Pop_M02_05": {
     "multi_onset_f": 0.34796238244514105,
@@ -803,7 +811,9 @@ footer {color:var(--muted);margin-top:23px}
     "instrument_agnostic_onset_f": 0.4424778761061947,
     "drum_onset_f": 0.5161290322580645,
     "instrument_agnostic_onset_f_100ms": 0.4424778761061947,
-    "drum_onset_f_100ms": 0.5161290322580645
+    "drum_onset_f_100ms": 0.5161290322580645,
+    "multi_onset_f_no_drums": 0.27876106194690264,
+    "multi_onset_f_no_drums_100ms": 0.27876106194690264
   },
   "Astra Ultra": {
     "seconds": 558.4944,
@@ -814,7 +824,9 @@ footer {color:var(--muted);margin-top:23px}
     "instrument_agnostic_onset_f": 0.39779005524861877,
     "drum_onset_f": null,
     "instrument_agnostic_onset_f_100ms": 0.42541436464088406,
-    "drum_onset_f_100ms": null
+    "drum_onset_f_100ms": null,
+    "multi_onset_f_no_drums": 0.31123388581952116,
+    "multi_onset_f_no_drums_100ms": 0.3443830570902395
   },
   "Astra Extra High": {
     "seconds": 699.143899625,
@@ -825,7 +837,9 @@ footer {color:var(--muted);margin-top:23px}
     "instrument_agnostic_onset_f": 0.37154811715481173,
     "drum_onset_f": null,
     "instrument_agnostic_onset_f_100ms": 0.4,
-    "drum_onset_f_100ms": null
+    "drum_onset_f_100ms": null,
+    "multi_onset_f_no_drums": 0.34644351464435147,
+    "multi_onset_f_no_drums_100ms": 0.3799163179916318
   },
   "Astra High": {
     "seconds": 607.567862083,
@@ -836,7 +850,9 @@ footer {color:var(--muted);margin-top:23px}
     "instrument_agnostic_onset_f": 0.3068181818181818,
     "drum_onset_f": null,
     "instrument_agnostic_onset_f_100ms": 0.4242424242424242,
-    "drum_onset_f_100ms": null
+    "drum_onset_f_100ms": null,
+    "multi_onset_f_no_drums": 0.18371212121212122,
+    "multi_onset_f_no_drums_100ms": 0.35416666666666674
   },
   "Astra Medium": {
     "seconds": 302.980737,
@@ -847,7 +863,9 @@ footer {color:var(--muted);margin-top:23px}
     "instrument_agnostic_onset_f": 0.3454810495626822,
     "drum_onset_f": null,
     "instrument_agnostic_onset_f_100ms": 0.3731778425655976,
-    "drum_onset_f_100ms": null
+    "drum_onset_f_100ms": null,
+    "multi_onset_f_no_drums": 0.20845481049562684,
+    "multi_onset_f_no_drums_100ms": 0.2521865889212828
   },
   "Astra Low": {
     "seconds": 258.83690525,
@@ -858,7 +876,9 @@ footer {color:var(--muted);margin-top:23px}
     "multi_onset_f_100ms": 0.3324200913242009,
     "multi_f_100ms": 0.11689497716894975,
     "instrument_agnostic_onset_f_100ms": 0.41826484018264837,
-    "drum_onset_f_100ms": null
+    "drum_onset_f_100ms": null,
+    "multi_onset_f_no_drums": 0.273972602739726,
+    "multi_onset_f_no_drums_100ms": 0.3324200913242009
   }
 }
 </script>
@@ -884,7 +904,14 @@ function metricPair(result,key) {
   if(result[key]===null) return '<b>N/A</b>';
   return '<b>'+percent(result[key])+' <em>('+percent(result[key+'_100ms'])+')</em></b>';
 }
-for(const [label,key] of [['Multi onset F1','multi_onset_f'],['Multi onset-offset F1','multi_f'],['Note F1','instrument_agnostic_onset_f'],['Drum F1','drum_onset_f'],['Transcription time','seconds']]) {
+const metrics = [
+  ['Multi onset F1','multi_onset_f'],
+  ['Multi onset-offset F1','multi_f'],
+  ['Multi onset F1 (no drums)','multi_onset_f_no_drums'],
+  ['Note F1','instrument_agnostic_onset_f'],
+  ['Drum F1','drum_onset_f']
+];
+for(const [label,key] of [...metrics,['Transcription time','seconds']]) {
   const row=$('#fullScores tbody').insertRow();
   row.innerHTML='<th scope="row">'+label+'</th>';
   for(const file of files.slice(0,3)) {
@@ -895,20 +922,14 @@ for(const [label,key] of [['Multi onset F1','multi_onset_f'],['Multi onset-offse
 tracks.forEach((button,i)=>{
   const result=results[button.dataset.model || files[i]];
   if(!result) return;
-  const pair=key=>metricPair(result,key);
   if(button.dataset.duration && result.seconds!==undefined) {
     button.insertAdjacentHTML('beforeend','<span class="runtime">AMT · '+elapsed(result.seconds)+'</span>');
   }
   if(button.dataset.model && result.seconds!==undefined) {
     button.insertAdjacentHTML('beforeend','<b class="elapsed">'+elapsed(result.seconds)+'</b>');
   }
-  button.insertAdjacentHTML('beforeend',`
-    <span class="scores">
-      <span>Multi onset F1 ${pair('multi_onset_f')}</span>
-      <span>Multi onset-offset F1 ${pair('multi_f')}</span>
-      <span>Note F1 ${pair('instrument_agnostic_onset_f')}</span>
-      <span>Drum F1 ${pair('drum_onset_f')}</span>
-    </span>`);
+  const scores=metrics.map(([label,key])=>`<span>${label} ${metricPair(result,key)}</span>`);
+  button.insertAdjacentHTML('beforeend',`<span class="scores">${scores.join('')}</span>`);
 });
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
 const instruments = [{0:'Piano'},{0:'Jazz guitar',1:'Piano · Chords and fills',2:'Piano · Arpeggios',3:'Fingered bass',9:'Drums'},null,pop,pop];
