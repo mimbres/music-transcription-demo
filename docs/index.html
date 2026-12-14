@@ -123,7 +123,7 @@ footer {color:var(--muted);margin-top:23px}
 .tracks>button:not(:has(.scores)) {grid-template-columns:auto 1fr auto;align-items:center;gap:8px 12px}
 .tracks>button:not(:has(.scores))>span:first-of-type {display:block}
 .tracks>button:not(:has(.scores)) .range {grid-column:3}
-.comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 10px}
+.comparison {grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 #compareTitle {grid-column:1/-1;display:flex;align-items:baseline;gap:3px 12px;flex-wrap:wrap;margin:4px 2px 0}
 .tracks .comparison button {grid-template-columns:1fr;align-content:start;gap:2px;padding:10px 12px}
 .comparison button small {grid-column:1}
@@ -175,9 +175,6 @@ footer {color:var(--muted);margin-top:23px}
 @media(max-width:950px) {
   .credits {grid-template-columns:1fr}
   .comparison {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .comparison button[data-model]:last-of-type {grid-column:1/-1;grid-template-columns:1fr auto}
-  .comparison button[data-model]:last-of-type .elapsed {grid-area:1/2/3/3}
-  .comparison button[data-model]:last-of-type .scores {grid-template-columns:1fr 1fr}
   #compareTitle .tolerance {width:100%;margin-left:0}
   .scores span {justify-content:space-between}
 }
@@ -629,6 +626,24 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
   #slakhScores tbody tr:last-child td {font-size:.72rem}
   .slakhPlayer .choice button {font-size:.78rem}
 }
+@media(min-width:951px) {
+  .tracks .comparison button {padding:10px 9px}
+  .comparison .scores span {font-size:clamp(.76rem,1.04vw,.82rem)}
+  .comparison .scores b {font-size:.86rem}
+}
+@media(min-width:601px) and (max-width:1050px) {
+  .comparison {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1120px) {
+  .groups span {display:none}
+}
+@media(max-width:770px) {
+  .groups a {font-size:.8rem;padding:7px 5px}
+}
+@media(max-width:380px) {
+  .groups a {font-size:.74rem;padding:6px 2px}
+}
+#referenceLimit {display:flex;gap:4px 20px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -641,7 +656,8 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
     <nav class="groups" aria-label="Recordings and comparisons">
       <a href="#MAESTRO_2013_14_R1_3" aria-controls="recordings">Recordings</a>
       <a href="#Slakh_Track02098-dsp-only" aria-controls="slakhComparison">Slakh <span>· Listening and DSP</span></a>
-      <a href="#MulTTiPop_nJmBk-XXgAV" aria-controls="models">MulTTiPop <span>· Models</span></a>
+      <a href="#MulTTiPop_nJmBk-XXgAV" aria-controls="models">MulTTiPop <span>· Comparisons</span></a>
+      <a href="AMT-report.pdf" target="_blank" rel="noopener" title="Open the research report in a new tab">Report<span> · PDF</span></a>
     </nav>
     <a class="download" id="download" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download MIDI</a>
   </header>
@@ -683,16 +699,16 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
     <div class="study">
       <p class="studyTitle"><strong>Slakh</strong> Track02098 · 78.61 s · Astra Extra High</p>
       <h2 id="slakhQuestion">When Astra writes its own code to analyze the recording, what role does listening play?</h2>
-      <p>In <b>Audio only</b>, Astra listened to the mix. In <b>DSP only</b>, it saw only the numbers returned by its code. In <b>Audio + DSP</b>, it could also listen to the mix and a synthesized draft.</p>
-      <p class="cue"><button id="slakhCue" data-at="14.8" data-end="15.6" disabled title="Pause and go to 14.8 seconds">0:14.80–0:15.60</button> Both DSP runs matched all eight pitches and onsets. The reference splits them evenly between piano and guitar. <b>DSP only</b> put all eight on guitar. <b>Audio + DSP</b> swapped the parts.</p>
+      <p><b>Direct listening</b> let Astra replay the mix without measuring the signal. With <b>DSP only</b>, it saw just the numbers returned by its code. <b>Listening + DSP</b> let it do both and audition a draft.</p>
+      <p class="cue"><button id="slakhCue" data-at="14.8" data-end="15.6" disabled title="Pause and go to 14.8 seconds">0:14.80–0:15.60</button> Both DSP runs matched all eight pitches and onsets. The reference splits them evenly between piano and guitar. <b>DSP only</b> put all eight on guitar. <b>Listening + DSP</b> swapped the parts.</p>
     </div>
     <table id="slakhScores" aria-label="Slakh transcription scores and elapsed time">
       <thead>
         <tr>
           <th scope="col">Onset tolerance<br>50 ms <em>(100 ms)</em></th>
-          <th scope="col"><button data-file="Slakh_Track02098-audio-only" data-condition="Audio only" aria-pressed="false">Audio only</button></th>
+          <th scope="col"><button data-file="Slakh_Track02098-audio-only" data-condition="Direct listening" aria-pressed="false">Direct listening</button></th>
           <th scope="col"><button data-file="Slakh_Track02098-dsp-only" data-condition="DSP only" aria-pressed="false">DSP only</button></th>
-          <th scope="col"><button data-file="Slakh_Track02098" data-condition="Audio + DSP" aria-pressed="false">Audio + DSP</button></th>
+          <th scope="col"><button data-file="Slakh_Track02098" data-condition="Listening + DSP" aria-pressed="false">Listening + DSP</button></th>
         </tr>
       </thead>
       <tbody></tbody>
@@ -700,13 +716,14 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
   </section>
   <div class="tracks" id="models" hidden>
     <div class="comparison" role="group" aria-labelledby="compareTitle" data-audio="MulTTiPop_nJmBk-XXgAV" data-duration="60.19">
-      <p id="compareTitle"><strong>MulTTiPop · 60.19 s</strong><small>Time from first audio analysis to final MIDI save</small><small class="tolerance">50 ms onset tolerance <span>(100 ms in parentheses)</span></small></p>
+      <p id="compareTitle"><strong>MulTTiPop · 60.19 s</strong><small>In the DSP-only run, Astra saw measurements and never heard the recording.</small><small class="tolerance">50 ms onset tolerance <span>(100 ms in parentheses)</span></small></p>
+      <button data-file="MulTTiPop_nJmBk-XXgAV-astra-extra-high" aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Listening + DSP</small></button>
+      <button data-file="MulTTiPop_nJmBk-XXgAV-dsp-only" aria-pressed="false" data-model="Astra Extra High · DSP only"><strong>Astra Extra High</strong><small>DSP only</small></button>
       <button data-file="MulTTiPop_nJmBk-XXgAV" aria-pressed="false" data-model="Astra Ultra"><strong>Astra Ultra</strong><small>Vocal line · Flute</small></button>
-      <button data-file="MulTTiPop_nJmBk-XXgAV-astra-extra-high" aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
       <button data-file="MulTTiPop_nJmBk-XXgAV-astra-high" aria-pressed="false" data-model="Astra High"><strong>Astra High</strong><small>Vocal line · Voice Oohs</small></button>
       <button data-file="MulTTiPop_nJmBk-XXgAV-astra-medium" aria-pressed="false" data-model="Astra Medium"><strong>Astra Medium</strong><small>Vocal line · Voice Oohs</small></button>
       <button data-file="MulTTiPop_nJmBk-XXgAV-astra-low" aria-pressed="false" data-model="Astra Low"><strong>Astra Low</strong><small>Vocal line · Voice Oohs</small></button>
-      <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">How do instrument labels and octaves affect the score at 0:13? ↓</a></p>
+      <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">0:13 · Instrument labels and octaves</a><a href="#MulTTiPop_nJmBk-XXgAV-dsp-only/notes/37">0:37 · Solo the DSP-only vocal and compare pitch bends ↓</a></p>
     </div>
   </div>
   <section class="player" aria-label="Listen and compare">
@@ -719,7 +736,7 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
       </div>
       <div class="choice" role="group" aria-label="Playback source">
         <button aria-pressed="true" title="Original audio (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/></svg>Original</button>
-        <button id="audioOnly" aria-pressed="false" hidden title="Audio-only MIDI">Audio only</button>
+        <button id="audioOnly" aria-pressed="false" hidden title="Direct listening MIDI">Direct listening</button>
         <button id="dspOnly" aria-pressed="false" hidden title="DSP-only MIDI">DSP only</button>
         <button id="prediction" aria-pressed="false" title="Predicted MIDI (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h6m2-5h5M8 8h5m3-4h5m-3 14h3" stroke-width="3"/></svg><span>Prediction</span></button>
         <button id="truth" aria-pressed="false" title="Ground truth MIDI (G)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h7M3 18h7m3-3 3 3 5-7"/></svg>Ground truth</button>
@@ -767,8 +784,9 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
         <button data-play="high" data-part="strings"><b>High · Strings</b> Chords on strings, no piano.</button>
         <button data-play="medium" data-part="keys"><b>Medium · Piano</b> Hear the chord at 2.38 s.</button>
         <button data-play="low" data-part="keys"><b>Low · Piano</b> G major at 2.40 s.</button>
+        <button data-play="dsp" data-part="keys"><b>Extra High · DSP only</b> G2, G3 and B3, then D4 at 2.62 s.</button>
         <button data-play="gt"><b>Ground truth</b> Piano plays only the vocal melody.</button>
-        <p>The GT omits piano backing. Multi F1 penalizes 137 notes in Ultra, 300 in Extra High, 171 in Medium and 291 in Low but misses upper-line gaps.</p>
+        <p>No piano backing appears in the GT. Multi onset F1 rejects all 300 piano notes in Extra High with listening and all 341 in DSP only.</p>
       </article>
       <article data-at="13.3" data-end="19.8" data-tone="bass" hidden>
         <h3><time>0:13</time> Instrument assignments and octave differences</h3>
@@ -797,22 +815,24 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
       <article data-at="36.9" data-end="41.5" data-tone="voice" hidden>
         <h3><time>0:37</time> Vocal dynamics, pitch bends and the quantized ground truth</h3>
         <button data-play="original"><b>Original</b> Hear the singer slide in and fade.</button>
-        <button data-play="ultra" data-part="voice"><b>Ultra</b> The flute tracks the tune and slides almost perfectly.</button>
-        <button data-play="extra" data-part="voice"><b>Extra High</b> The phrasing comes through without bends. Ultra and Extra High may miss quiet notes.</button>
+        <button data-play="ultra" data-part="voice"><b>Ultra</b> The flute closely follows the singer’s slide.</button>
+        <button data-play="extra" data-part="voice"><b>Extra High · Listening + DSP</b> No bends.</button>
+        <button data-play="dsp" data-part="voice"><b>Extra High · DSP only</b> Slide into F4 at 37.6 s.</button>
         <button data-play="high" data-part="voice"><b>High · Vocal</b> Listen for the steps in the slide.</button>
-        <button data-play="medium" data-part="voice"><b>Medium · Vocal</b> D4–E4–D4–F4</button>
-        <button data-play="low" data-part="voice"><b>Low · Vocal</b> D4–E4–F4, without bends.</button>
+        <button class="fillCue" data-play="medium" data-part="voice"><b>Medium</b> D4–E4–D4–F4</button>
+        <button class="fillCue" data-play="low" data-part="voice"><b>Low</b> D4–E4–F4</button>
         <button data-play="gt" data-part="voice"><b>GT · Soloist</b> Heavy pitch quantization and flat dynamics leave a rough sketch of the tune.</button>
-        <p>None of these scores measure how well a voice slides or fades.</p>
+        <p>Scores ignore slides and fades. Listen for missed quiet notes.</p>
       </article>
       <article data-at="49.4" data-end="53.3" data-tone="upper" hidden>
-        <h3><time>0:50</time> A woodwind-like sound and the six MIDI versions</h3>
+        <h3><time>0:50</time> A woodwind-like sound above the strings</h3>
         <button data-play="original"><b>Original</b> I hear a flute-like reply above the accompaniment.</button>
         <button data-play="ultra" data-part="upper"><b>Ultra · Upper strings</b> B4–A4–B4–G4</button>
         <button data-play="extra" data-part="violin"><b>Extra High · Violin</b> B4–A4–B4–G4, then G5</button>
         <button data-play="high" data-part="flute"><b>High · Flute</b> B4 for 2.23 s, then C5–B♭4.</button>
         <button data-play="medium" data-part="flute"><b>Medium · Flute</b> D5–B4–A4–B4–C5–B4–C5–D5</button>
         <button data-play="low" data-part="strings"><b>Low · Strings</b> Listen for B4 and D5 above the chords.</button>
+        <button data-play="dsp" data-part="strings"><b>Extra High · DSP only</b> B4–A4–B4–G4 on strings.</button>
         <button data-play="gt" data-part="strings"><b>GT · Strings</b> B4–A4–B4–G4, then D5</button>
         <p>High and Medium both use flute. Listen for a held B4, a moving line, or a doubling of the strings.</p>
       </article>
@@ -832,16 +852,17 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
   <footer>
     <details id="scoring">
       <summary>Scoring and full-song transcription times</summary>
+      <p><a href="AMT-report.pdf">Research report (PDF)</a> · <a href="https://github.com/mimbres/music-transcription-demo/blob/main/docs/AMT-report.md">Markdown</a> · <a href="https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/MulTTiPop/MulTTiPop_nJmBk-XXgAV/MulTTiPop_nJmBk-XXgAV-dsp-only_trajectory.jsonl">MulTTiPop DSP-only log</a></p>
       <p>Each score compares the prediction and ground truth over the same audio. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both include drums and score them by onset alone.</p>
       <table id="fullScores">
         <caption>Full songs · Astra Extra High · 50 ms (100 ms)</caption>
-        <thead><tr><th scope="col">Metric</th><th scope="col">MAESTRO<br>558 · Train</th><th scope="col">Slakh<br>Audio only</th><th scope="col">Slakh<br>DSP only</th><th scope="col">Slakh<br>Audio + DSP</th></tr></thead>
+        <thead><tr><th scope="col">Metric</th><th scope="col">MAESTRO<br>558 · Train</th><th scope="col">Slakh<br>Direct listening</th><th scope="col">Slakh<br>DSP only</th><th scope="col">Slakh<br>Listening + DSP</th></tr></thead>
         <tbody></tbody>
       </table>
       <p>Multi onset F1 (no drums) matches pitch, onset and instrument group on non-drum notes. Note F1 scores those same notes without checking the instrument group. Drum F1 matches onsets within each drum group or exact drum pitch, depending on the dataset. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
       <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
-      <p>On the 60.19-second MulTTiPop excerpt, Low has four parts and High has five. Ultra, Extra High and Medium each have six. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all five predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
-      <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes, all 690 High notes, all 1,006 Medium notes and all 729 Low notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
+      <p>On the 60.19-second MulTTiPop excerpt, Low has four parts and High has five. Ultra, Extra High with listening and Medium each have six. Extra High with DSP only has three. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all six predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
+      <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes with listening, all 502 with DSP only, all 690 High notes, all 1,006 Medium notes and all 729 Low notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
     </details>
     <div class="credits">
       <span><a href="https://magenta.withgoogle.com/datasets/maestro">MAESTRO</a> · Hawthorne et al. (2019) · <span title="ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--3.wav">Train 558 · 2013 · 14_R1_2013_wav--3</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span>
@@ -959,6 +980,19 @@ main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
     "multi_onset_f_no_drums": 0.34644351464435147,
     "multi_onset_f_no_drums_100ms": 0.3799163179916318
   },
+  "Astra Extra High · DSP only": {
+    "seconds": 927.172,
+    "multi_onset_f": 0.17050691244239632,
+    "multi_f": 0.06912442396313365,
+    "multi_onset_f_no_drums": 0.17050691244239632,
+    "instrument_agnostic_onset_f": 0.5092165898617511,
+    "drum_onset_f": null,
+    "multi_onset_f_100ms": 0.2073732718894009,
+    "multi_f_100ms": 0.08755760368663594,
+    "multi_onset_f_no_drums_100ms": 0.2073732718894009,
+    "instrument_agnostic_onset_f_100ms": 0.5483870967741935,
+    "drum_onset_f_100ms": null
+  },
   "Astra High": {
     "seconds": 607.567862083,
     "multi_onset_f": 0.18371212121212122,
@@ -1020,7 +1054,7 @@ const predictionButtons = new Map([
 ]);
 function showGroup(i) {
   const group=tracks[i].closest('#recordings, #slakhComparison, #models');
-  for(const link of document.querySelectorAll('.groups a')) {
+  for(const link of document.querySelectorAll('.groups a[aria-controls]')) {
     const target=document.getElementById(link.getAttribute('aria-controls'));
     target.hidden=target!==group;
     if(target===group) link.setAttribute('aria-current','page');
@@ -1090,6 +1124,7 @@ const referenceParts = {
 // Corresponding parts in the arrangements of this excerpt. Keep playback patches intact.
 const roles = {
   [excerpt]:['voice','bass','keys','strings','guitar','upper'],
+  [excerpt+'-dsp-only']:["voice","keys","strings"],
   [excerpt+'-astra-extra-high']:['voice','keys','strings','bass','violin','guitar'],
   [excerpt+'-astra-high']:['voice','guitar','strings','bass','flute'],
   [excerpt+'-astra-medium']:['voice','guitar','keys','strings','bass','flute'],
@@ -1115,9 +1150,9 @@ function noteColour(part) {
       return colours.Keys;
     }
   }
-  if(data.name===excerpt+'-astra-high' || data.name===excerpt+'-astra-medium' || data.name===excerpt+'-astra-low') {
+  if(data.name===excerpt+'-dsp-only' || data.name===excerpt+'-astra-high' || data.name===excerpt+'-astra-medium' || data.name===excerpt+'-astra-low') {
     const channel=data.channels.find(c=>data.parts[c]===part);
-    return tones[roles[data.name][channel]];
+    return tones[roles[data.name][channel]] ?? partColours[channel];
   }
   if(data.gt) {
     const channel=data.channels.find(c=>data.parts[c]===part);
@@ -1295,6 +1330,7 @@ async function cueSentence(sentence) {
   if(data?.base!==excerpt) return;
   const target=sentence.dataset.play;
   const i=target==='ultra' ? files.indexOf(excerpt) :
+          target==='dsp' ? files.indexOf(excerpt+'-dsp-only') :
           target==='extra' ? files.indexOf(excerpt+'-astra-extra-high') :
           target==='high' ? files.indexOf(excerpt+'-astra-high') :
           target==='medium' ? files.indexOf(excerpt+'-astra-medium') :
@@ -1818,6 +1854,7 @@ function reflectSelection(note='') {
   }
   $('#rollLabel').textContent=data.gt ? 'Ground truth MIDI' :
     data.base===slakh ? tracks[selected].dataset.condition+' · MIDI' :
+    data.name===excerpt+'-astra-extra-high' ? 'Astra Extra High · Listening + DSP' :
     tracks[selected].dataset.model || 'Predicted MIDI';
   $('#rollLabel').classList.toggle('reference',data.gt);
   $('#count').textContent=data.notes.length+' notes';
@@ -1917,8 +1954,8 @@ async function loadTrack(i,wanted,sentence=null) {
     $('#audioOnly').hidden=$('#dspOnly').hidden=base!==slakh;
     slakhCue.disabled=true;
     player.classList.toggle('slakhPlayer',base===slakh);
-    $('#prediction').title=base===slakh?'Audio + DSP MIDI':'Predicted MIDI (B)';
-    $('#prediction span').textContent=base===slakh?'Audio + DSP':referenceParts[base]?'Prediction':'MIDI';
+    $('#prediction').title=base===slakh?'Listening + DSP MIDI':'Predicted MIDI (B)';
+    $('#prediction span').textContent=base===slakh?'Listening + DSP':referenceParts[base]?'Prediction':'MIDI';
     $('#download').removeAttribute('href');
     play.disabled=$('#restart').disabled=cursor.hidden=true;
     choices.forEach(b=>b.disabled=true);
@@ -1984,16 +2021,23 @@ async function loadTrack(i,wanted,sentence=null) {
   }
 }
 async function openLink() {
-  const [key,mode]=location.hash.slice(1).split('/');
+  const [key,mode,cue,part]=location.hash.slice(1).split('/');
   const i=Math.max(0,files.indexOf(key));
   const base=recording(i);
-  const bassExample=location.hash.endsWith('/notes/13');
   const id=request+1;
-  await loadTrack(i,mode==='gt' && referenceParts[base] ? 2 : (base===slakh || source) ? 1 : 0);
-  if(id===request && data && base===excerpt && mode==='notes') {
-    await cueIssue(bassExample ? 2 : 0);
-    if(passage) history.replaceState(null,'','#'+files[i]+(bassExample ? '/notes/13' : '/notes'));
-  }
+  await loadTrack(i,mode==='gt' && referenceParts[base] ? 2 : (base===slakh || key===excerpt+'-dsp-only' || source) ? 1 : 0);
+  if(id!==request || !data || mode!=='notes') return;
+  if(base===slakh && cue===slakhCue.dataset.at) {
+    slakhCue.click();
+  } else if(base===excerpt) {
+    const issue=issues.find(x=>Math.round(Number(x.dataset.at))===Number(cue)) ?? issues[0];
+    const bass=cue==='13' && part==='bass' && key===excerpt+'-astra-extra-high';
+    const vocal=cue==='37' && key===excerpt+'-dsp-only';
+    const target=bass ? 'extra' : vocal ? 'dsp' : 'original';
+    await cueSentence(issue.querySelector('[data-play="'+target+'"]'));
+    if(!passage || selected!==i) return;
+  } else return;
+  history.replaceState(null,'','#'+files[i]+'/notes'+(cue ? '/'+cue : '')+(part==='bass' ? '/bass' : ''));
 }
 tracks.forEach((b,i)=>b.onclick=()=>{
   if(b.dataset.condition && data?.base===slakh) {
@@ -2012,6 +2056,12 @@ $('#referenceLimit a').onclick=event=>{
   if(location.hash===event.currentTarget.hash) {
     event.preventDefault();
     cueIssue(2);
+  }
+};
+$('#referenceLimit a:last-child').onclick=event=>{
+  if(location.hash===event.currentTarget.hash) {
+    event.preventDefault();
+    cueSentence(issues[4].querySelector('[data-play="dsp"]'));
   }
 };
 window.addEventListener('hashchange',openLink);

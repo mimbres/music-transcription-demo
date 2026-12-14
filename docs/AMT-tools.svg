@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 562" width="1000" height="562" role="img" aria-labelledby="title desc">
+<title id="title">How Astra identified repeated E-flat attacks on Slakh Track02098</title>
+<desc id="desc">Astra sent Python a series of measurements. Each answer informed the next query. Three matching attacks became MIDI note 63 on the electric guitar track.</desc>
+<style>
+text{font:20px Arial,sans-serif;fill:#162f41}.key{font-weight:bold}.sub{fill:#425d6d;font-size:19px}.cap{font-size:17px;font-weight:bold;letter-spacing:1.7px;fill:#146865}.index{font: bold 19px Arial,sans-serif;fill:#fff}.back{fill:none;stroke:#368981;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.out{fill:none;stroke:#55758b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<rect width="1000" height="562" fill="#fff"/>
+<text class="cap" x="67" y="25">ASTRA WRITES CODE</text>
+<text class="cap" x="560" y="25">PYTHON RESULTS</text>
+<path stroke="#b0c8c7" stroke-width="2" d="M0 42H1000"/>
+<path fill="#eef6f4" d="M0 46H1000v109H0z M0 296H1000v109H0z"/>
+<path fill="#f2f5f8" d="M0 171H1000v109H0z M0 421H1000v109H0z"/>
+<g transform="translate(0 0)">
+<circle cx="31" cy="101" r="20" fill="#146865"/><text class="index" x="26" y="108">1</text>
+<text class="key" x="67" y="83">Measure changes in the spectrum</text>
+<text class="sub" x="67" y="112">Sum increases across frequency bins.</text>
+<text class="sub" x="67" y="137">Test for periods in this onset signal.</text>
+<text class="key" x="560" y="83">Strong peaks recur at regular lags</text>
+<text class="sub" x="560" y="112">Lag (s)</text><text class="sub" x="725" y="112">0.4</text><text class="sub" x="812" y="112">0.8</text><text class="sub" x="900" y="112">1.6</text>
+<text class="sub" x="560" y="137">Autocorrelation</text><text x="725" y="137">0.78</text><text x="812" y="137">0.84</text><text x="900" y="137">0.88</text>
+</g>
+<g transform="translate(0 125)">
+<circle cx="31" cy="101" r="20" fill="#146865"/><text class="index" x="26" y="108">2</text>
+<text class="key" x="67" y="83">Inspect the halfway points</text>
+<text class="sub" x="67" y="112">Check 200 ms slices for attacks.</text>
+<text class="sub" x="67" y="137">Compare peaks across adjacent slices.</text>
+<text class="key" x="560" y="83">A candidate near 311 Hz persists</text>
+<text class="sub" x="560" y="112">Energy near E♭4 spans multiple slices.</text>
+<text class="sub" x="560" y="137">The level rises again at 15.2 and 15.6 s.</text>
+</g>
+<g transform="translate(0 250)">
+<circle cx="31" cy="101" r="20" fill="#146865"/><text class="index" x="26" y="108">3</text>
+<text class="key" x="67" y="83">Compare the first four harmonics</text>
+<text class="sub" x="67" y="112">Use the 14.8 s attack as a template.</text>
+<text class="sub" x="67" y="137">Keep phase as well as amplitude.</text>
+<text class="key" x="560" y="83">The attack pattern returns twice</text>
+<text class="sub" x="560" y="112">Time (s)</text><text class="sub" x="698" y="112">15.0</text><text class="sub" x="774" y="112">15.2</text><text class="sub" x="850" y="112">15.4</text><text class="sub" x="926" y="112">15.6</text>
+<text class="sub" x="560" y="137">Similarity</text><text x="691" y="137">−0.14</text><text class="key" x="774" y="137">0.99</text><text x="843" y="137">−0.48</text><text class="key" x="926" y="137">1.00</text>
+</g>
+<g transform="translate(0 375)">
+<circle cx="31" cy="101" r="20" fill="#146865"/><text class="index" x="26" y="108">4</text>
+<text class="key" x="67" y="83">Enter three attacks for MIDI 63</text>
+<text class="sub" x="67" y="112">Choose positions 74, 76 and 78.</text>
+<text class="sub" x="67" y="137">Assign durations and a guitar part.</text>
+<text class="key" x="560" y="83">Mido writes the note events</text>
+<text class="sub" x="560" y="112">E♭4 at 14.8, 15.2 and 15.6 s</text>
+<text class="sub" x="560" y="137">Channel 3 · Clean electric guitar</text>
+</g>
+<path class="out" d="M463 100h65m-10-9 10 9-10 9 M463 225h65m-10-9 10 9-10 9 M463 350h65m-10-9 10 9-10 9 M463 475h65m-10-9 10 9-10 9"/>
+<path class="back" d="M550 123v27q0 13-13 13h-71q-13 0-13 13v18m-8-9 8 9 8-9 M550 248v27q0 13-13 13h-71q-13 0-13 13v18m-8-9 8 9 8-9 M550 373v27q0 13-13 13h-71q-13 0-13 13v18m-8-9 8 9 8-9"/>
+<text class="sub" x="2" y="555">Grey arrows send code to Python. Green arrows show how a result informs the next query.</text>
+</svg>

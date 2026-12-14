@@ -10,7 +10,7 @@
 
 Requires mido, numpy and mir_eval. The default inputs are the published MIDI
 pairs in docs/, with time zero at the start of each recording or excerpt.
-An optional reference path (or - for stdin) scores only the five 60.19 s
+An optional reference path (or - for stdin) scores only the 60.19 s
 MulTTiPop predictions.
 """
 
@@ -34,6 +34,7 @@ CLIP = "MulTTiPop_nJmBk-XXgAV"
 PREDICTIONS = {
     "Astra Ultra": (CLIP + ".mid", "Vocal melody"),
     "Astra Extra High": (CLIP + "-astra-extra-high.mid", "Lead Vocal"),
+    "Astra Extra High · DSP only": (CLIP + "-dsp-only.mid", "Lead Vocal"),
     "Astra High": (CLIP + "-astra-high.mid", "Lead vocal"),
     "Astra Medium": (CLIP + "-astra-medium.mid", "Lead Vocal"),
     "Astra Low": (CLIP + "-astra-low.mid", "Lead Vocal"),
