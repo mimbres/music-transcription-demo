@@ -286,7 +286,100 @@ Comparing Audio only with Audio + fixed DSP would measure the effect of access t
 
 ---
 
-## Appendix. Example transcription prompt
+## Appendix A. Token use across ten recordings
+
+For each minute of music in Table 1, Astra 6.3 Extra High used an average of **37,826 uncached input tokens**, **2,296,252 cached input tokens** and **8,173 output tokens**. We divided each token total by the combined duration of all ten recordings.
+
+| Recording | Audio | To MIDI | Uncached input | Cached input | Output | Total |
+|:---|---:|---:|---:|---:|---:|---:|
+| MAESTRO 372 | 15:05 | 20:23 | 148,378 | 9,064,832 | 36,354 | 9,249,564 |
+| MAESTRO 558 | 1:53 | 20:23 | 147,307 | 10,143,872 | 38,834 | 10,330,013 |
+| Slakh Track02054 | 5:29 | 23:05 | 167,650 | 16,649,344 | 39,018 | 16,856,012 |
+| Slakh Track02098 | 1:19 | 17:13 | 150,865 | 9,881,728 | 32,050 | 10,064,643 |
+| URMP 13 | 0:47 | 11:06 | 127,036 | 5,553,024 | 20,682 | 5,700,742 |
+| URMP 31 | 1:22 | 13:45 | 158,317 | 6,736,512 | 26,248 | 6,921,077 |
+| MusicNet_EM 2191 | 1:43 | 8:29 | 81,635 | 3,809,536 | 15,183 | 3,906,354 |
+| MusicNet_EM 2106 | 3:47 | 19:14 | 128,730 | 8,860,672 | 36,087 | 9,025,489 |
+| MusicNet_EM 1819 | 2:57 | 15:18 | 151,851 | 7,976,320 | 28,982 | 8,157,153 |
+| MusicNet_EM 2416 | 2:19 | 13:27 | 124,640 | 5,486,976 | 26,136 | 5,637,752 |
+| **All ten** | **36:39** | **162:22** | **1,386,409** | **84,162,816** | **299,574** | **85,848,799** |
+
+*Table 8. Audio duration and time to MIDI in minutes and seconds. Each row covers one Listening + DSP run. The total time adds up individual runs, some of which ran in parallel. [Per-recording data](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/eval_output.csv).*
+
+### Why are the input counts so large?
+
+When the agent asks for another measurement, the next model call can include the earlier conversation and tool results again. Codex counts that input on each call. On these ten recordings, **98.38% of input tokens** came from the cache. The total includes both kinds of input and the output. Estimating a price would require a rate for each category.
+
+### Does the work scale with the length of the piece?
+
+MAESTRO 372 lasts about 15 minutes. MAESTRO 558 lasts under two. Each took about 20 minutes to transcribe, and each used roughly 148,000 uncached input tokens. A short excerpt can still require the agent to write and check an entire analysis. We therefore compared the cost of starting from scratch with the cost of reusing code on the same excerpts.
+
+We used fresh sessions for that comparison. The original ten-second MulTTiPop and RWC-Pop transcriptions shared a session. Several calls analyzed both recordings, so the log cannot tell us how many tokens either one would have used on its own.
+
+---
+
+## Appendix B. Can the agent save work by reusing code?
+
+We asked Astra 6.3 Extra High to transcribe two ten-second excerpts. We chose the [MulTTiPop demo](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_VMgJDdjWoqK) (VMgJDdjWoqK, 5–15 s) because we could recover its analysis code. The first ten seconds of [MAESTRO 558](https://mimbres.github.io/music-transcription-demo/#MAESTRO_2013_14_R1_3) tested whether those functions also helped on solo piano.
+
+Each excerpt went to two independent agents. Both could listen and run Python. One wrote the analysis from scratch (**fresh**). The other started with the [recovered functions](https://github.com/mimbres/music-transcription-demo/blob/main/reusable_dsp.py) and could extend them (**reuse**). The functions contained no note lists or instrument assignments. None of the four agents consulted a reference or an earlier transcription. We opened the references for scoring only after all four MIDI files were final.
+
+| Measurement | MulTTiPop · fresh | MulTTiPop · reuse | MAESTRO · fresh | MAESTRO · reuse |
+|:---|---:|---:|---:|---:|
+| Time to MIDI | 303.9 s | 307.3 s | 379.4 s | 367.2 s |
+| Model calls | 23 | 26 | 26 | 27 |
+| Uncached input | 91,334 | 73,703 | 96,617 | 100,334 |
+| Cached input | 1,460,003 | 1,568,398 | 1,999,532 | 2,152,107 |
+| Output | 10,446 | 9,764 | 13,706 | 12,316 |
+| **Total tokens** | **1,561,783** | **1,651,865** | **2,109,855** | **2,264,757** |
+| Notes in MIDI | [232](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/MulTTiPop/MulTTiPop_VMgJDdjWoqK/MulTTiPop_VMgJDdjWoqK-10s-fresh.mid) | [156](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/MulTTiPop/MulTTiPop_VMgJDdjWoqK/MulTTiPop_VMgJDdjWoqK-10s-reuse.mid) | [186](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/MAESTRO/MAESTRO_558/MAESTRO_558-10s-fresh.mid) | [184](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/MAESTRO/MAESTRO_558/MAESTRO_558-10s-reuse.mid) |
+| Note F1 | 47.13 (49.04) | 33.61 (33.61) | 96.57 (98.15) | 97.61 (97.61) |
+| Multi onset F1 | 57.56 (58.54) | 48.50 (48.50) | 96.57 (98.15) | 97.61 (97.61) |
+| Multi onset F1 (no drums) | 45.22 (46.50) | 29.41 (29.41) | 96.57 (98.15) | 97.61 (97.61) |
+| Multi onset-offset F1 | 43.90 (44.88) | 34.73 (34.73) | 81.79 (83.38) | 84.35 (84.35) |
+| Drum F1 | 97.92 (97.92) | 95.83 (95.83) | — | — |
+
+*Table 9. One run per condition. The note counts link to the four new MIDI files. The demo players retain the earlier versions. F1 is in percent at 50 ms (100 ms). A dash indicates no drums. Time runs from the start of each task to MIDI save. Token counts cover each agent’s full session, including its final reply. [Data for all four runs](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/reuse_eval.csv).*
+
+### Which notes account for the difference?
+
+**MulTTiPop.** At 50 ms, the fresh run proposed 129 guitar notes and matched 66 of the 94 in the reference. The reuse run proposed 57 and matched 30. That accounts for all 36 lost matches on pitched notes when we require the right instrument group. Both runs matched five bass notes and no vocal notes. At 0.21 s, both put the voice on G4 while the reference has G5. They matched 47 and 46 of the 48 drum hits, respectively.
+
+**MAESTRO.** The reuse run finished 12.2 s sooner than the fresh run but used 7.3% more tokens. Of 193 piano attacks, the fresh run matched 183 at 50 ms and the reuse run matched 184. At 100 ms the order reversed, with 186 and 184 matches.
+
+---
+
+## Did the code save time or tokens?
+
+Across the two clips, the reuse runs took **8.9 seconds less** than writing the analysis from scratch and used **8.6% fewer output tokens**. The agents made 53 model calls with reuse and 49 from scratch. The extra cached input outweighed the reductions in output and uncached input, so total tokens **rose by 6.7%**.
+
+| Both excerpts | Time | Uncached input | Cached input | Output | Total tokens |
+|:---|---:|---:|---:|---:|---:|
+| From scratch | 683.4 s | 187,951 | 3,459,535 | 24,152 | 3,671,638 |
+| Reuse | 674.4 s | 174,037 | 3,720,505 | 22,080 | 3,916,622 |
+| Reuse + preparation | 751.6 s | 177,756 | 4,508,349 | 25,209 | 4,711,314 |
+
+*Table 10. We summed the unrounded task times for both excerpts. The last row includes the time and tokens needed to prepare the functions once.*
+
+### What did the agent still have to do?
+
+We recovered the DSP code from the original MulTTiPop session. On the same clip, the functions reproduced the original spectra, onset detection curve and pitch scores. In both reuse runs, `attacks` proposed onset times and `candidates` returned bass peaks, higher-frequency spectral peaks and likely melody pitches.
+
+The MulTTiPop agent used `trace` to find recurring sounds. The MAESTRO agent compared waveforms and inspected spectral peaks. Both chose the notes and parts before calling `compose` to write MIDI. Since both could add tests, the fixed DSP question in Table 7 remains open.
+
+On MulTTiPop, reuse took three more calls and 5.8% more total tokens than starting from scratch. Much of the difference in uncached input arose before either agent analyzed the audio. Each first call contained about 26,300 input tokens. Only 502 were uncached with reuse, compared with 15,680 from scratch. That first call accounts for 15,178 of the 17,631 uncached input tokens saved.
+
+### When does preparation pay off?
+
+Writing and checking the functions took 77.2 s and four calls in an existing session. Cached input accounted for 787,844 of the 794,692 tokens. Including this step, reuse took 68.2 s longer than starting from scratch across the two clips. That excludes the original development work and the search for the code. One run per condition gives us no reliable estimate of savings per song.
+
+### Could the agent edit a list of candidates?
+
+A function could keep candidate notes in Python and let the agent select groups by ID. It would return detailed measurements only on request. Could the agent then recover the MulTTiPop guitar chords in fewer calls than either run in Table 9?
+
+---
+
+## Appendix C. Example transcription prompt
 
 *Adapted from the request for a complete recording under the Listening + DSP condition.*
 
