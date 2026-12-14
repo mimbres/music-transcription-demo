@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 984" width="1000" height="984" role="img" aria-labelledby="title desc">
+  <title id="title">Slakh Track02098. Eight pitched attacks in the reference and two transcriptions.</title>
+  <desc id="desc">Three piano rolls show the same attacks. The reference piano plays E-flat 4 at 14.8, 15.2 and 15.6 seconds and C4 at 15.4. The reference guitar plays F3 twice, G3 and B-flat 3. DSP only assigns all eight to guitar. Listening plus DSP swaps piano and guitar. Bar lengths show note durations.</desc>
+  <style>
+    text {font:20px Arial,sans-serif;fill:#294859}
+    .heading {font-size:24px;font-weight:bold;fill:#12384b}
+    .pitch {text-anchor:end;font-weight:bold;font-size:18px}
+    .tick {text-anchor:middle;font-size:19px}
+    .instrument {text-anchor:middle;font-size:16px;font-weight:bold;fill:white}
+    .piano {fill:#126b71}
+    .guitar {fill:#a64c22}
+  </style>
+  <rect width="1000" height="984" fill="white"/>
+  <defs>
+    <g id="grid">
+      <rect x="118" width="864" height="260" fill="#f8fafb"/>
+      <rect x="6" width="45" height="260" fill="white" stroke="#879ca5"/>
+      <rect x="118" y="20" width="864" height="20" fill="#e8eff1"/>
+      <rect x="118" y="60" width="864" height="20" fill="#e8eff1"/>
+      <rect x="118" y="120" width="864" height="20" fill="#e8eff1"/>
+      <rect x="118" y="160" width="864" height="20" fill="#e8eff1"/>
+      <rect x="118" y="200" width="864" height="20" fill="#e8eff1"/>
+      <path d="M6 30h45" stroke="#879ca5"/>
+      <path d="M6 70h45" stroke="#879ca5"/>
+      <path d="M6 100h45" stroke="#879ca5"/>
+      <path d="M6 130h45" stroke="#879ca5"/>
+      <path d="M6 170h45" stroke="#879ca5"/>
+      <path d="M6 210h45" stroke="#879ca5"/>
+      <path d="M6 240h45" stroke="#879ca5"/>
+      <rect x="6" y="21" width="29" height="18" fill="#314c59"/>
+      <rect x="6" y="61" width="29" height="18" fill="#314c59"/>
+      <rect x="6" y="121" width="29" height="18" fill="#314c59"/>
+      <rect x="6" y="161" width="29" height="18" fill="#314c59"/>
+      <rect x="6" y="201" width="29" height="18" fill="#314c59"/>
+      <path d="M172 0v260" stroke="#8fa9b2" stroke-width="1.4"/>
+      <path d="M280 0v260" stroke="#bdcbd1" stroke-width="1.4"/>
+      <path d="M388 0v260" stroke="#8fa9b2" stroke-width="1.4"/>
+      <path d="M496 0v260" stroke="#bdcbd1" stroke-width="1.4"/>
+      <path d="M604 0v260" stroke="#8fa9b2" stroke-width="1.4"/>
+      <path d="M712 0v260" stroke="#bdcbd1" stroke-width="1.4"/>
+      <path d="M820 0v260" stroke="#8fa9b2" stroke-width="1.4"/>
+      <path d="M928 0v260" stroke="#bdcbd1" stroke-width="1.4"/>
+      <rect x="118" width="864" height="260" fill="none" stroke="#c5d2d8"/>
+      <text x="107" y="36" class="pitch">E♭4</text>
+      <text x="107" y="96" class="pitch">C4</text>
+      <text x="107" y="136" class="pitch">B♭3</text>
+      <text x="107" y="196" class="pitch">G3</text>
+      <text x="107" y="236" class="pitch">F3</text>
+    </g>
+  </defs>
+  <g transform="translate(0 47)">
+    <text class="heading" x="6" y="-15">Ground truth</text>
+    <rect class="piano" x="745" y="-33" width="22" height="18" rx="3"/><text x="776" y="-16">Piano</text>
+    <rect class="guitar" x="880" y="-33" width="22" height="18" rx="3"/><text x="911" y="-16">Guitar</text>
+    <use href="#grid"/>
+    <rect class="piano" x="172" y="20" width="173" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="258.5" y="36">Piano</text>
+    <rect class="guitar" x="172" y="220" width="335" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="339.5" y="236">Guitar</text>
+    <rect class="piano" x="388" y="20" width="108" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="442" y="36">Piano</text>
+    <rect class="guitar" x="388" y="180" width="432" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="604" y="196">Guitar</text>
+    <rect class="guitar" x="388" y="120" width="432" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="604" y="136">Guitar</text>
+    <rect class="piano" x="496" y="80" width="86" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="539" y="96">Piano</text>
+    <rect class="piano" x="604" y="20" width="173" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="690.5" y="36">Piano</text>
+    <rect class="guitar" x="604" y="220" width="216" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="712" y="236">Guitar</text>
+  </g>
+  <g transform="translate(0 360)">
+    <text class="heading" x="6" y="-15">DSP only</text>
+    <text text-anchor="end" x="982" y="-16">Correct instrument on 4 of 8 notes</text>
+    <use href="#grid"/>
+    <rect class="guitar" x="172" y="20" width="189" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="266.5" y="36">Guitar</text>
+    <rect class="guitar" x="172" y="220" width="394" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="369" y="236">Guitar</text>
+    <rect class="guitar" x="388" y="20" width="92" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="434" y="36">Guitar</text>
+    <rect class="guitar" x="388" y="120" width="259" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="517.5" y="136">Guitar</text>
+    <rect class="guitar" x="388" y="180" width="394" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="585" y="196">Guitar</text>
+    <rect class="guitar" x="496" y="80" width="92" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="542" y="96">Guitar</text>
+    <rect class="guitar" x="604" y="20" width="194" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="701" y="36">Guitar</text>
+    <rect class="guitar" x="604" y="220" width="243" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="725.5" y="236">Guitar</text>
+  </g>
+  <g transform="translate(0 673)">
+    <text class="heading" x="6" y="-15">Listening + DSP</text>
+    <text text-anchor="end" x="982" y="-16">Correct instrument on 0 of 8 notes</text>
+    <use href="#grid"/>
+    <rect class="guitar" x="172" y="20" width="216" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="280" y="36">Guitar</text>
+    <rect class="piano" x="172" y="220" width="367" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="355.5" y="236">Piano</text>
+    <rect class="guitar" x="388" y="20" width="108" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="442" y="36">Guitar</text>
+    <rect class="piano" x="388" y="120" width="270" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="523" y="136">Piano</text>
+    <rect class="piano" x="388" y="180" width="373" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="574.5" y="196">Piano</text>
+    <rect class="guitar" x="496" y="80" width="108" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="550" y="96">Guitar</text>
+    <rect class="guitar" x="604" y="20" width="216" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="712" y="36">Guitar</text>
+    <rect class="piano" x="604" y="220" width="367" height="20" rx="3" stroke="white" stroke-width="1.2"/>
+    <text class="instrument" x="787.5" y="236">Piano</text>
+  </g>
+  <text x="5" y="965">Time (s)</text>
+  <text x="172" y="965" class="tick">14.8</text>
+  <text x="280" y="965" class="tick">15.0</text>
+  <text x="388" y="965" class="tick">15.2</text>
+  <text x="496" y="965" class="tick">15.4</text>
+  <text x="604" y="965" class="tick">15.6</text>
+  <text x="712" y="965" class="tick">15.8</text>
+  <text x="820" y="965" class="tick">16.0</text>
+  <text x="928" y="965" class="tick">16.2</text>
+</svg>

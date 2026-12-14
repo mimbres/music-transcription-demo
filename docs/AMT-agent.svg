@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="454" viewBox="0 0 1000 454" role="img" aria-labelledby="title desc">
+  <title id="title">Astra’s tool calls during music transcription</title>
+  <desc id="desc">Astra generates either a tool call or its final answer. Python runs the code and returns the result to Astra, which can request another measurement. The code saves the MIDI before Astra sends its final answer.</desc>
+  <style>
+    text {font:21px Arial,sans-serif;fill:#315365;text-anchor:middle}
+    .label {font-weight:bold;font-size:25px;fill:#123947}
+    .model {font-weight:bold;font-size:28px;fill:white}
+    .call {fill:#edf6f4;stroke:#83b7ae;stroke-width:1.6}
+    .flow {fill:none;stroke:#45677b;stroke-width:3;stroke-linejoin:round}
+    .return {fill:none;stroke:#11716b;stroke-width:3.5;stroke-linejoin:round}
+  </style>
+  <rect width="1000" height="454" fill="white"/>
+  <path class="flow" d="M500 71V97 M500 129V146H299V172 M500 146H795V172 M299 245V264 M299 340V359"/>
+  <path fill="#45677b" d="M491 88h18l-9 13z M290 163h18l-9 13z M786 163h18l-9 13z M290 256h18l-9 13z M290 351h18l-9 13z"/>
+  <path class="return" d="M63 401H18V42H365"/>
+  <path fill="#11716b" d="M358 33v18l14-9z"/>
+  <rect x="372" y="13" width="256" height="58" rx="10" fill="#153c4c"/>
+  <text class="model" x="500" y="51">Astra</text>
+  <text class="label" x="500" y="122">Generate output</text>
+  <rect class="call" x="63" y="176" width="472" height="69" rx="9"/>
+  <text class="label" x="299" y="204">Tool call</text>
+  <text x="299" y="231">Send code to Python</text>
+  <rect class="call" x="63" y="269" width="472" height="71" rx="9"/>
+  <text class="label" x="299" y="297">Execution</text>
+  <text x="299" y="325">Measure the signal or write MIDI</text>
+  <rect class="call" x="63" y="364" width="472" height="74" rx="9"/>
+  <text class="label" x="299" y="394">Tool result</text>
+  <text x="299" y="423">Return measurements or confirm the save</text>
+  <rect x="596" y="176" width="398" height="69" rx="9" fill="#eff3f7" stroke="#a4b8c7" stroke-width="1.6"/>
+  <text class="label" x="795" y="204">Final answer</text>
+  <text x="795" y="231">Report the saved transcription</text>
+  <path d="M596 288H994" stroke="#b0c8c7" stroke-width="2"/>
+  <g style="font-style:italic">
+    <text x="795" y="325" style="font-weight:bold;fill:#146865">Example from Slakh</text>
+    <text x="795" y="359">A peak persists near 311 Hz.</text>
+    <text x="795" y="389">Astra calls Python again to test</text>
+    <text x="795" y="419">for a second attack.</text>
+  </g>
+</svg>

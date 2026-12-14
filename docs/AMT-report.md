@@ -1,10 +1,24 @@
-# Automatic music transcription with an LLM and classical signal processing
+# Automatic music transcription with an LLM agent and classical signal processing
 
-**Abstract.** We asked Astra 6.3 to transcribe recordings into multitrack MIDI. It could listen, write signal processing code and inspect the results. We then restricted what Astra could observe on one Slakh track. With direct listening alone, Astra placed 60 of 61 bass attacks within 50 ms and got none of their pitches right. With only the numbers returned by its own code, it recovered all 61 pitches at the right times. Across pitched parts, DSP only reached 89.13% Note F1. It also led the three runs on Multi onset F1 at 77.77%. We show how Astra exploited repeated attacks on this track and followed the pitch of a singer between semitones on a pop recording.
+**Abstract.** When a language model transcribes music, which notes can it hear directly? We asked Astra 6.3 to turn recordings into multitrack MIDI. As an LLM agent, Astra could choose an analysis, run code and use the result to design its next test. We varied what it could hear and measure on one Slakh mix. Listening alone, Astra placed 60 of 61 bass attacks within 50 ms but got none of their pitches right. With only numerical results from signal processing code it wrote itself, Astra recovered all 61 pitches at the right times. We trace how the model distinguished a repeated note from a sustained one and how it revised a guitar part. On a pop recording, a separate analysis followed a singer’s pitch between semitones.
+
+## How the agent works
+
+Astra can listen to a passage through its audio input. It can also write code to measure the waveform. We could enable either capability independently. In the Slakh run with digital signal processing (DSP) alone, Python read the waveform and Astra saw only the numbers Python returned.
+
+![Astra generates a tool call or a final answer. Python executes the code and returns its result to Astra, which can call Python again.](AMT-agent.svg)
+
+*Figure 1. The agent loop in the Slakh DSP-only run. Each result goes back to Astra. Python saves the MIDI during a tool call, before the model sends its final answer.*
+
+Consider a tone that lasts through two beats. A frequency measurement tells Astra that the pitch is present on both beats. Has the player struck the note again? Astra can write a second test to compare the beginnings of the two beats. Its next call depends on what the first one revealed.
+
+This cycle of actions and observations is familiar from [ReAct](https://arxiv.org/abs/2210.03629). In music transcription it leaves an important question open. How much of the result depends on giving the model measurements, and how much depends on letting it design its own tests?
+
+---
 
 ## 1. Results across ten complete recordings
 
-Astra 6.3 Extra High could listen to the mix and run digital signal processing (DSP) code of its own design. It had no stems or specialist transcription model. We used reference notes only to score the finished MIDI.
+We first gave Astra 6.3 Extra High both direct listening and access to DSP. It could design its own analysis for each recording. It had no isolated tracks or specialist transcription model. We compared the finished MIDI with the reference only after transcription.
 
 | Recording | Note F1 | Multi onset F1 | Multi onset-offset F1 |
 |:---|---:|---:|---:|
@@ -23,7 +37,11 @@ Astra 6.3 Extra High could listen to the mix and run digital signal processing (
 
 **Note F1** matches pitch and onset one-to-one across pitched instruments. **Multi onset F1** also requires the instrument group and includes drums. **Multi onset-offset F1** checks pitched releases within 50 ms or 20% of the reference duration, whichever is longer. Both Multi scores match drums by onset and drum group. See the [YourMT3 scorer for the demo recordings](https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py).
 
-Astra recovered most attacks in both URMP ensembles. The wind parts in MusicNet_EM 1819 show how much a focus on attacks can hide. Requiring the right release took Multi F1 from 87.16 to 28.79. Even within Slakh, Note F1 ranged from 50.82 to 89.53. What accounts for such differences?
+### Which errors do the scores capture?
+
+Astra recovered most attacks in both URMP ensembles. The wind parts in MusicNet_EM 1819 show how much a focus on attacks can hide. Requiring the right release took Multi F1 from 87.16 to 28.79. A listener could follow the right tune and still hear notes cut short or held too long.
+
+The two Slakh tracks raise a different question. Note F1 ranged from 50.82 to 89.53, although Astra had the same access to both recordings. To understand a score like this we need to know what the reference captures and how Astra arrived at the notes.
 
 ---
 
@@ -85,55 +103,123 @@ Drums explain the apparent contradiction between 7.07 Note F1 and 23.32 Multi on
 
 ---
 
-## 4. How Astra found the repeated E♭
+## 4. Inside the Slakh DSP-only run
 
-How often would Astra need to test for a new note? In the DSP-only run, it measured the spectrum in 40 ms Hann windows every 4 ms. It summed positive changes in log magnitude across frequency bins to obtain spectral flux. Autocorrelating that signal showed how often the pattern of attacks recurred. Peaks at 0.4, 0.8 and 1.6 s suggested a pulse. Additional attacks fell halfway between 0.4 s positions, so Astra tested a **200 ms subdivision**. At the chosen tempo of 75 BPM, that is a sixteenth note. After transcription, we found 636 of 637 reference attacks on that grid, excluding drums. The grid gave Astra a short list of possible times for every pitch.
+Astra opened the 16 kHz mono mix with SoundFile and kept one Python session running. It used `functions.exec` to start the session with `exec_command` and send code with `write_stdin`. NumPy and SciPy provided the numerical operations. Astra chose what to measure and entered the notes in a separate list for each part. Mido wrote those lists to MIDI.
 
-![Astra sends Python an onset analysis, inspects candidate pitches, tests four harmonics and enters three repeated E-flat notes.](AMT-tools.svg)
+| Analysis | Method | Purpose |
+|:---|:---|:---|
+| Rhythm | Short-time Fourier transform (STFT), spectral flux and autocorrelation | Estimate the beat and its subdivisions. |
+| Pitch | Complex spectra and harmonic matching | Find pitches sounding together. |
+| Repeated notes | Compare the phase and strength of four harmonics with a previous attack | Distinguish a new attack from a sustained note. |
+| Instrument | Attack envelope, harmonic structure and decay | Assign notes to parts. |
+| Drums | High-pass filtering at 5.5 kHz and waveform correlation | Identify recurring percussion sounds. |
 
-*Figure 1. Selected exchanges in the [Slakh DSP-only log](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/Slakh/Slakh_Track02098/Slakh_Track02098-dsp-only_trajectory.jsonl). We recomputed the displayed coefficients from the mix using the original analysis settings. Autocorrelation is relative to zero lag. Similarities are rounded to two decimals.*
+*Table 4. Five analyses Astra implemented in Python for Slakh Track02098.*
 
-### From a peak to a new note
+### What the trajectory records
 
-A peak near 311 Hz could come from a new E♭4, a ringing E♭4 or a harmonic of a lower note. Astra compared the complex Fourier coefficients near 311, 622, 933 and 1,245 Hz in successive 200 ms windows. It scaled each partial by its magnitude in the 14.8 s template, then took the real part of the normalized complex inner product. The comparison rewards agreement in phase as well as relative strength.
+Astra submitted 65 blocks of code. The [public trajectory log](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/Slakh/Slakh_Track02098/Slakh_Track02098-dsp-only_trajectory.jsonl) summarizes them in 11 entries. Here are selected fields from entries 3, 5 and 9.
 
-Astra still had to decide whether a note had been struck again. At 15.0 s there was still energy in those bands, yet the similarity was negative. At 15.2 and 15.6 s the phases lined up again and the level rose. Astra wrote three separate attacks. It gave the middle E♭4 just 170 ms, leaving room for C4 at 15.4 s. This test exploited a feature of the rendered instrument. Each strike reproduced a remarkably similar waveform. Only after scoring did we learn that the reference put these three attacks on piano.
+```json
+{
+  "elapsed": 27.4849,
+  "tool": "functions.exec / Python",
+  "dominant_periods_s": [1.6, 0.8, 3.2, 4.8, 2.4, 0.4]
+}
+```
+
+```json
+{
+  "elapsed": 141.774,
+  "tool": "functions.exec / Python",
+  "operation": "Resolve coincident partials through 0.2 s complex spectra, onset phase matching, and local envelopes",
+  "repeated_melody_onsets_s": [14.8, 15.2, 15.6]
+}
+```
+
+```json
+{
+  "elapsed": 684.8813,
+  "tracks": 5, "note_count": 823, "ticks_per_quarter": 960
+}
+```
+
+About **142 seconds into the analysis**, Astra logged three attacks starting at **14.8 seconds in the music**. Entry 9 describes the MIDI in memory, eight seconds before the save. Why did Astra rule out another E♭4 attack at 15.0 and 15.4 s?
 
 ---
 
-## 5. Why the two DSP runs disagreed on instruments
+## 5. How Astra found the repeated E♭
 
-Astra used the same Python session throughout the Slakh DSP-only run. It submitted **65 blocks of code** from opening the recording through saving and checking the MIDI. The [public log](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/Slakh/Slakh_Track02098/Slakh_Track02098-dsp-only_trajectory.jsonl) summarizes that work in **11 entries**. Some submissions only printed an intermediate table or checked the time. The crucial step was deciding which candidates to keep.
+[Listen from 14.8 s](https://mimbres.github.io/music-transcription-demo/#Slakh_Track02098-dsp-only/notes/14.8). Press **Play** for the three E♭4s in **DSP only**. To hear them on piano, select **Ground truth**, click **0:14.80–0:15.60** and press **Play** again.
 
-| Tool | What Astra asked it to do |
-|:---|:---|
-| functions.exec | Start Python with exec_command and send each code block to the running session with write_stdin. |
-| SoundFile | Read the 16 kHz mono mix once. |
-| NumPy and SciPy | Compute spectra, envelopes and correlations. Compare attacks above 5.5 kHz to separate recurring percussion patterns. |
-| Python note lists | Enter grid positions for each pitch and part. Choose durations from decay and the next attack. End overlaps before reattacks. |
-| Mido | Write the five parts to MIDI and read back the notes, programs and times. |
+Astra measured the spectrum every 4 ms in 40 ms Hann windows. It summed positive changes in log magnitude across frequencies to obtain spectral flux. Peaks in its autocorrelation at 0.4, 0.8 and 1.6 s suggested a pulse. Some attacks fell halfway between 0.4 s positions, so Astra tested a **200 ms subdivision**, a sixteenth note at 75 BPM. After transcription, we found 636 of 637 pitched reference attacks on that grid.
 
-*Table 4. The agent wrote the analysis code. None of these libraries supplied a finished transcription.*
+![Astra sends Python an onset analysis, inspects candidate pitches, tests four harmonics and enters three repeated E-flat notes.](AMT-tools.svg)
 
-This is the [agentic loop](https://arxiv.org/abs/2210.03629) in this experiment. A result such as a persistent spectral peak changed the next question Astra asked. For the repeated E♭4, Astra itself entered grid indices 74, 76 and 78 in a list and multiplied each by 0.2 s. Its multipitch analysis drew on the familiar idea of [combining evidence across harmonics](https://archives.ismir.net/ismir2006/paper/000125.pdf). The choice of a repeated attack as a template came from this recording.
+*Figure 2. The analysis behind entries 3 and 5 in the [Slakh DSP-only log](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/Slakh/Slakh_Track02098/Slakh_Track02098-dsp-only_trajectory.jsonl). We recomputed the displayed coefficients from the mix using the original analysis settings. Autocorrelation is relative to zero lag. Similarities are rounded to two decimals.*
 
-### The guitar part in the reference
+### Which of the five positions mark a new E♭4?
 
-At [14.8–15.6 s](https://mimbres.github.io/music-transcription-demo/#Slakh_Track02098-dsp-only/notes/14.8), both DSP runs recovered all eight pitches and onsets. The reference piano plays E♭4 three times with C4 between the last two. Guitar plays F3, then G3 and B♭3 together, then F3 again. DSP only put all eight on guitars and received four instrument matches. Listening + DSP exchanged the two parts and received none.
+A peak near 311 Hz could be a new E♭4, a ringing E♭4 or a harmonic of a lower note. To [combine evidence across harmonics](https://archives.ismir.net/ismir2006/paper/000125.pdf), Astra compared frequencies near 311, 622, 933 and 1,245 Hz against the attack at 14.8 s. It divided each complex Fourier coefficient by the corresponding template magnitude. The real part of the normalized inner product then measured how closely the phases and relative strengths agreed.
 
-The [combined run](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/Slakh/Slakh_Track02098/Slakh_Track02098_trajectory.jsonl) subtracted recurring phrases, projected eight harmonics in shorter windows and auditioned a draft. Across the song it matched 526 pitched notes, compared with 525 for DSP only. Requiring the instrument group left **250 versus 402**. Of 236 reference guitar notes, just 7 matched as guitar in the combined run, compared with 217 in DSP only. One run per condition cannot establish that listening caused the difference.
+Astra looked for similarity above 0.75 and a level between 0.35 and 2 times the template’s. At 15.0 s the level was still 0.75, but the similarity was −0.14. At 15.2 s both tests passed. At 15.4 s both failed, and at 15.6 s both passed again. A fresh strike on this synthesized instrument repeated much of the same waveform.
+
+Astra entered positions **74, 76 and 78** in its list for E♭4. Multiplying each by 0.2 s gives the three attacks in the log. It gave the middle note just 170 ms, leaving room for C4 at 15.4 s.
+
+---
+
+### Which instrument played the repeated notes?
+
+[Compare the three MIDI files from 14.8 s](https://mimbres.github.io/music-transcription-demo/#Slakh_Track02098-dsp-only/notes/14.8). Follow the E♭4 row in each piano roll. All three have E♭4 at 14.8, 15.2 and 15.6 s, with a short C4 between the last two attacks. Only the reference gives this line to the piano.
+
+![Aligned piano rolls for ground truth, DSP only and Listening + DSP. The three E-flat attacks coincide. Both transcriptions assign them to guitar.](AMT-piano-roll.svg)
+
+*Figure 3. Slakh Track02098. Each panel shows the eight pitched notes that begin from 14.8 through 15.6 s. Bars extend to the MIDI release times. Colors and labels indicate the instrument group.*
+
+Now follow F3, G3 and B♭3. DSP only put these four notes on guitar, as in the reference. Listening + DSP put them on piano, swapping the two parts. Both runs matched **all eight pitches and onsets**. Requiring the right instrument group left **four matches for DSP only and none for Listening + DSP**.
+
+Bar length shows another difference. The B♭3 at 15.2 s lasts until 16.0 s in the reference. DSP only got its pitch, onset and instrument right but released it 320 ms early.
+
+---
+
+## 6. Revising the guitar part
+
+At 22.8 s, Astra’s first list in the DSP-only run had a single piano E♭4. Was a guitarist playing E♭3 at the same time? The notes are an octave apart, so every harmonic of the piano note could also belong to the guitar.
+
+### A second pitch under the piano
+
+The odd harmonics of E♭3 fall between the harmonics of E♭4. Astra examined the seventh and eleventh near 1,087 and 1,709 Hz, using the sound at 16.4 s as a template. At each frequency it compared the amplitude and phase across five overlapping windows. At 22.8 s, both patterns recurred. Astra kept the piano note and added E♭3 on steel-string guitar.
+
+| Time in mix | First note list | Saved MIDI | Reference MIDI |
+|:---|:---|:---|:---|
+| 16.4 s | Electric guitar C4 | Electric guitar C4 + guitar E♭3 | Piano C4 + guitar E♭3 |
+| 22.8 s | Piano E♭4 | Piano E♭4 + guitar E♭3 | Piano E♭4 + guitar E♭3 |
+| 29.2 s | No pitched attack | Guitar E♭3 | Guitar E♭3 |
+
+*Table 5. Pitched attacks only. “Guitar” denotes steel-string acoustic guitar. We read the first lists from the code Astra ran and compared the saved MIDI with the reference after transcription. The public log summarizes the analysis and omits the draft lists.*
+
+Astra’s first list contained **22 of the 32** E♭3 attacks on this guitar. It added nine, all of which matched the reference. The saved MIDI missed only the attack at 65.0 s.
+
+Would applying both tests have produced the same list? When we repeated them, only four of the nine additions passed both, including the template itself. At 29.2 s, for example, the match at 1,709 Hz passed while the phase difference at 1,087 Hz exceeded the cutoff. The code records the edits but gives no single rule for accepting them.
+
+Other edits failed. At 56.0, 62.4 and 68.8 s, Astra moved a piano F4 down to F3. The reference has no attack on either pitch at those times.
+
+### Did the parts stay consistent across the song?
+
+The [Listening + DSP run](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/Slakh/Slakh_Track02098/Slakh_Track02098_trajectory.jsonl) subtracted recurring phrases, projected eight harmonics in shorter windows and auditioned a draft. Across the song it matched 526 pitched notes, compared with 525 for DSP only. Requiring the instrument group left **250 versus 402**. Of 236 reference guitar notes, just 7 matched as guitar in the combined run, compared with 217 in DSP only. One run per condition cannot establish that listening caused the difference.
 
 Doubling accounted for other losses. At 7.2 s the reference has five pitched attacks on three pitches. DSP only found B♭3, E♭4 and G4 once each. Across the piece, 45 of its 112 missed reference notes had the very same pitch and start as another reference note that the transcription covered.
 
 ---
 
-## 6. How a sung slide became a MIDI note
+## 7. How a sung slide became a MIDI note
 
-Return to the 60.19 s MulTTiPop excerpt. Listen to [the singer at 0:37](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_nJmBk-XXgAV/notes/37) and follow the upper dark band in Figure 2A. Around 37.6 s it bends upwards while a second band near 590 Hz stays almost level. A program that picks the strongest peak can jump between them. Here the question is which moving peaks belong to the same voice.
+Return to the 60.19 s MulTTiPop excerpt. Listen to [the singer at 0:37](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_nJmBk-XXgAV/notes/37) and follow the upper dark band in Figure 4A. Around 37.6 s it bends upwards while a second band near 590 Hz stays almost level. A program that picks the strongest peak can jump between them. Here the question is which moving peaks belong to the same voice.
 
 ![The original mix near the second harmonic of the voice, with the DSP-only pitch trace above and three MIDI vocal lines on the same time axis below.](AMT-vocal.png)
 
-*Figure 2. In A, darker blue indicates more energy in the original mix (64 ms Hann window, 2.5 ms hop). Red shows twice the fundamental frequency implied by the new vocal MIDI, including bends. In B, the reference and two earlier transcriptions share the same time axis. The spectrum includes the accompaniment.*
+*Figure 4. In A, darker blue indicates more energy in the original mix (64 ms Hann window, 2.5 ms hop). Red shows twice the fundamental frequency implied by the new vocal MIDI, including bends. In B, the reference and two earlier transcriptions share the same time axis. The spectrum includes the accompaniment.*
 
 ### How the earlier Ultra run followed the voice
 
@@ -143,7 +229,7 @@ In the two Listening + DSP runs, Ultra and Extra High both wrote F4 at 37.53 s. 
 
 ---
 
-## 7. Tracking the singer from numbers alone
+## 8. Tracking the singer from numbers alone
 
 For a new run on the same 60.19 s mix, we asked Astra Extra High to capture sung pitch bends using numerical measurements alone. We made that request explicit this time, so the presence of bends cannot be attributed to the change in listening access. The [MulTTiPop log](https://github.com/mimbres/music-transcription-demo/blob/main/outputs/astra-extra-high/MulTTiPop/MulTTiPop_nJmBk-XXgAV/MulTTiPop_nJmBk-XXgAV-dsp-only_trajectory.jsonl) records the measurements that led to the [vocal solo](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_nJmBk-XXgAV-dsp-only/notes/37).
 
@@ -155,7 +241,7 @@ Astra wrote a different tracker in NumPy and SciPy. Every 10 ms it tested pitch 
 
 Astra marked note boundaries, then refined the pitch within two semitones of each note. At 24.94 s, a 175 Hz accompaniment competed with the voice. The partial near 379 Hz suggested a fundamental near 189.5 Hz. Astra used this harmonic to refine the pitch through the dip.
 
-At 24.95 s, the estimate was 189.23 Hz, about 61 cents below G3. Astra kept G3 and used Mido to write a pitch-wheel value of −2,493. With a two-semitone range, each semitone takes 4,096 units. By 25.04 s the value had returned to +34. This preserved the dip inside one note. At [37.51 s](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_nJmBk-XXgAV-dsp-only/notes/37), it began F4 about 170 cents low and followed the rise visible in Figure 2A.
+At 24.95 s, the estimate was 189.23 Hz, about 61 cents below G3. Astra kept G3 and used Mido to write a pitch-wheel value of −2,493. With a two-semitone range, each semitone takes 4,096 units. By 25.04 s the value had returned to +34. This preserved the dip inside one note. At [37.51 s](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_nJmBk-XXgAV-dsp-only/notes/37), it began F4 about 170 cents low and followed the rise visible in Figure 4A.
 
 | MulTTiPop · nJmBk-XXgAV | Note F1 | Multi onset F1 | Vocal Note F1 |
 |:---|---:|---:|---:|
@@ -163,7 +249,7 @@ At 24.95 s, the estimate was 189.23 Hz, about 61 cents below G3. Astra kept G3 a
 | Extra High · DSP only | **50.92 (54.84)** | 17.05 (20.74) | 53.39 (65.34) |
 | Ultra · Listening + DSP | 39.78 (42.54) | 31.12 (34.44) | 52.31 (65.38) |
 
-*Table 5. F1 in percent at 50 ms (100 ms). The last column restricts Note F1 to the vocal tracks. We map each vocal part to Singing Voice, independent of its playback patch. Neither the reference nor these transcriptions contain drum notes.*
+*Table 6. F1 in percent at 50 ms (100 ms). The last column restricts Note F1 to the vocal tracks. We map each vocal part to Singing Voice, independent of its playback patch. Neither the reference nor these transcriptions contain drum notes.*
 
 ### Why the rankings reverse
 
@@ -171,20 +257,43 @@ At 50 ms, the two Extra High runs matched 222 pitched events with listening and 
 
 ---
 
-## 8. What the agent contributed
+## 9. How much does designing the analysis matter?
 
-What worked on Slakh Track02098 was a sequence of familiar measurements chosen for this particular performance. The periodicity in spectral flux suggested a grid. Repetition supplied a template for testing an ambiguous pitch. Neither observation specifies a finished transcription. Astra chose what to compare, wrote the code, interpreted the result and assigned each note to a part. The 200 ms grid would make a poor starting point for the sliding voice in Figure 2.
+In [MT3](https://arxiv.org/abs/2111.03017), a trained model transcribes many kinds of music with the same inference procedure. Astra used a 200 ms grid for the repeated attacks on Slakh and followed the singer in 10 ms steps on MulTTiPop. The Slakh comparison leaves open whether a model given a fixed set of measurements could have chosen the same notes.
 
-In [MT3](https://arxiv.org/abs/2111.03017), a trained model transcribes many kinds of music with the same inference procedure. Here a single model could change the procedure from piece to piece. That makes the final MIDI a measure of the entire system’s performance. The bass result in Table 3 gives us a reason to ask separately which pitches the model can hear directly.
+| Condition | Native audio | DSP access | Algorithm design |
+|:---|:---:|:---:|:---|
+| Audio only | Yes | No | — |
+| DSP only | No | Yes | Autonomous |
+| Audio + fixed DSP | Yes | Yes | Predefined |
+| Audio + adaptive DSP | Yes | Yes | Autonomous |
 
-This evidence comes from individual runs on selected pieces. The other Slakh track reached only 50.82 Note F1 with listening and DSP. We have no three-way comparison on that recording, and no basis for ranking Astra against specialist systems across a dataset.
+*Table 7. Proposed comparison. Native audio means Astra can hear the recording directly. Table 3 calls Audio only “Direct listening” and Audio + adaptive DSP “Listening + DSP.” We have yet to run Audio + fixed DSP.*
 
-### What should the next benchmark measure?
+### What would a fixed set of DSP routines tell us?
 
-**Keep a strict score on recordings with verifiable parts.** Report pitched Note F1 next to Multi onset F1 without drums, then show Drum F1 separately. The difference between the first two tells us the cost of instrument assignment on exactly the same notes. Pitched releases deserve their own check, as the wind example in Table 1 illustrates.
+Give both conditions with audio and DSP the same recording, playback options, starting routines and time budget. In **fixed DSP**, Astra can request a predefined measurement on any passage. In **adaptive DSP**, it can also modify the routines or write new tests. For example, if a routine returned only spectral magnitudes, the adaptive run could add the phase comparison in Figure 2. Astra chooses the notes in both cases. Freeze the initial routines before selecting new recordings and repeat each condition on each piece.
 
-**Test alternative arrangements explicitly.** For pop, add a second score with one consistent role per track. Allow a single reassignment for the entire track and keep the vocal role separate. Count a persistently doubled melody once when evaluating melody. Keep independent chord tones. Report octave errors among pitch-class matches and the change in F1 from one fixed octave shift per track. [At 0:13](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_nJmBk-XXgAV-astra-extra-high/notes/13/bass), moving the bass in Extra High’s Listening + DSP run down an octave fixes C and E but displaces G and A. A correction chosen separately for each note would conceal that inconsistency.
+Comparing Audio only with Audio + fixed DSP would measure the effect of access to those routines. The difference between fixed and adaptive DSP would tell us how much Astra gains or loses by designing its own tests. The existing DSP runs on Slakh used different algorithms, so their scores alone cannot tell us whether listening helped. The ten recordings in Table 1 provide no basis for ranking Astra against specialist systems across a dataset.
 
-**Evaluate the sung contour against the sound.** When reliable isolated vocals are available, compare pitch in cents through voiced frames, including the transitions. Use listening to adjudicate the uncertain cases. The demo includes [Speechless](https://mimbres.github.io/music-transcription-demo/#mw5VIEIvuMI), [K/DA Medley](https://mimbres.github.io/music-transcription-demo/#NHyb2IheqP0) and [Ditto](https://mimbres.github.io/music-transcription-demo/#Km71Rr9K-Bw) for listening without reference scores.
+### How should we score these runs?
 
-How much does adaptation matter? One way to find out is to give Astra a fixed set of measurement routines derived from earlier runs. On new recordings, compare that with letting it write additional tests. Both conditions would still require Astra to choose the notes. Repeating the runs would show how often the freedom to design a measurement changes the result.
+**Separate parts from pitches.** Compare Note F1 with Multi onset F1 without drums on the same notes. Report Drum F1 and pitched releases separately.
+
+**Allow for arrangement differences in a second score.** Keep the strict score. Also test one consistent instrument reassignment per track, keeping vocals separate. Count a persistently doubled melody once and keep independent chord tones. Report octave errors among pitch-class matches and the change from one fixed octave shift per track. [At 0:13](https://mimbres.github.io/music-transcription-demo/#MulTTiPop_nJmBk-XXgAV-astra-extra-high/notes/13/bass), moving the bass in Extra High’s Listening + DSP run down an octave fixes C and E but displaces G and A.
+
+**Check vocal contours against the recording.** Compare pitch in cents through voiced frames when isolated vocals are available. Listen to uncertain cases. The demo also includes [Speechless](https://mimbres.github.io/music-transcription-demo/#mw5VIEIvuMI), [K/DA Medley](https://mimbres.github.io/music-transcription-demo/#NHyb2IheqP0) and [Ditto](https://mimbres.github.io/music-transcription-demo/#Km71Rr9K-Bw) for listening without reference scores.
+
+---
+
+## Appendix. Example transcription prompt
+
+*Adapted from the request for a complete recording under the Listening + DSP condition.*
+
+> Transcribe the entire recording into a single multitrack MIDI file. Use a separate track for each instrument and a separate drum track if you hear percussion. Capture the pitch, onset and duration of each note. Keep the timing aligned with the original recording.
+>
+> Use only the supplied mix. You may listen to any passage as often as you need and write your own signal processing code to analyze the audio. Do not use isolated tracks, reference scores, previous transcriptions, other transcription models or online sources.
+>
+> Start timing just before you first listen to or analyze the recording. Keep a brief log of the tools you use, what you measure and how the results affect the transcription. Include any changes you make to the note lists.
+>
+> Stop the timer when you save the final MIDI. Return the MIDI and the log. Report the elapsed time, the recording duration, the number of instruments and the total note count. Leave the MIDI unchanged for evaluation.
