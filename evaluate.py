@@ -9,8 +9,9 @@
 """Run python evaluate.py to score all demo predictions with a reference.
 
 Requires mido, numpy and mir_eval. The default inputs are the published MIDI
-pairs, with time zero at the start of each recording or excerpt. An optional reference
-path (or - for stdin) scores only the five 60.19 s MulTTiPop predictions.
+pairs in docs/, with time zero at the start of each recording or excerpt.
+An optional reference path (or - for stdin) scores only the five 60.19 s
+MulTTiPop predictions.
 """
 
 import argparse
@@ -27,7 +28,7 @@ import mido
 import numpy as np
 from mir_eval.transcription import precision_recall_f1_overlap
 
-ROOT = Path(__file__).resolve().parent
+DEMO = Path(__file__).resolve().parent / "docs"
 CLIP = "MulTTiPop_nJmBk-XXgAV"
 # These track names apply only to the corresponding files in this comparison.
 PREDICTIONS = {
@@ -272,7 +273,7 @@ def compute_track_metrics(pred_notes, ref_notes, duration,
 
 
 def duration_of(clip):
-    with wave.open(str(ROOT / (clip + ".wav")), "rb") as audio:
+    with wave.open(str(DEMO / (clip + ".wav")), "rb") as audio:
         return audio.getnframes() / audio.getframerate()
 
 
@@ -288,21 +289,21 @@ def evaluate(reference=None):
              POP_VOCALS, {"Vocal": SINGING_VOICE_PROGRAM}),
             ("RWC-Pop_M02_05", MT3_MIDI_PLUS_128, None, POP_VOCALS, RWC_ROLES),
         ):
-            ref = midi2note(mido.MidiFile(ROOT / (clip + "-gt.mid")), ref_roles)
+            ref = midi2note(mido.MidiFile(DEMO / (clip + "-gt.mid")), ref_roles)
             predictions = [clip]
             if clip == "Slakh_Track02098":
                 predictions.extend([clip + "-audio-only", clip + "-dsp-only"])
             for name in predictions:
-                pred = midi2note(mido.MidiFile(ROOT / (name + ".mid")), pred_roles)
+                pred = midi2note(mido.MidiFile(DEMO / (name + ".mid")), pred_roles)
                 scores[name] = compute_track_metrics(
                     pred, ref, duration_of(clip), vocabulary, drums,
                 )
-        reference = ROOT / (CLIP + "-gt.mid")
+        reference = DEMO / (CLIP + "-gt.mid")
 
     raw = sys.stdin.buffer.read() if reference == "-" else Path(reference).read_bytes()
     ref = midi2note(mido.MidiFile(file=io.BytesIO(raw)), {"Soloist": SINGING_VOICE_PROGRAM})
     for model, (filename, track) in PREDICTIONS.items():
-        pred = midi2note(mido.MidiFile(ROOT / filename), {track: SINGING_VOICE_PROGRAM})
+        pred = midi2note(mido.MidiFile(DEMO / filename), {track: SINGING_VOICE_PROGRAM})
         scores[model] = compute_track_metrics(pred, ref, duration_of(CLIP))
     return scores
 
