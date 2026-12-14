@@ -6,7 +6,7 @@
 #
 # Modified for this demo from yourmt3-clean (clean branch). See LICENSE-YourMT3.
 # Sources: config/vocabulary.py, utils/{midi,note2event,metrics,metrics_helper}.py
-"""Run python evaluate.py to score all ten demo predictions with a reference.
+"""Run python evaluate.py to score all demo predictions with a reference.
 
 Requires mido, numpy and mir_eval. The default inputs are the published MIDI
 pairs, with time zero at the start of each recording or excerpt. An optional reference
@@ -291,7 +291,7 @@ def evaluate(reference=None):
             ref = midi2note(mido.MidiFile(ROOT / (clip + "-gt.mid")), ref_roles)
             predictions = [clip]
             if clip == "Slakh_Track02098":
-                predictions.append(clip + "-audio-only")
+                predictions.extend([clip + "-audio-only", clip + "-dsp-only"])
             for name in predictions:
                 pred = midi2note(mido.MidiFile(ROOT / (name + ".mid")), pred_roles)
                 scores[name] = compute_track_metrics(

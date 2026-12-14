@@ -42,7 +42,7 @@ a {color:inherit;text-underline-offset:3px}
 .tolerance span,.scores em {color:#a9bcd9;font-style:normal;font-weight:500}
 #compareTitle .tolerance {margin-left:auto;color:#dbe7fc}
 .tracks>button {grid-column:span 5}
-.tracks>button:has(.scores) {grid-column:span 3}
+.tracks>button:has(.scores) {grid-column:span 5}
 .tracks>button .scores {
   grid-column:1/-1;display:grid;gap:5px;border-top:1px solid #ffffff20;
   margin-top:6px;padding-top:8px
@@ -139,9 +139,9 @@ footer {color:var(--muted);margin-top:23px}
 }
 .comparison b {color:#e0e9f9}
 .comparison [aria-pressed=true] b {color:var(--mint)}
-.comparison details {grid-column:1/-1;color:var(--muted);font-size:.875rem;margin:0 2px}
-.comparison summary {cursor:pointer;color:#c4d2e9}
-.comparison details p {max-width:96ch;margin-top:6px}
+#scoring {color:var(--muted);font-size:.875rem;margin:0 2px}
+#scoring summary {cursor:pointer;color:#c4d2e9}
+#scoring p {max-width:96ch;margin-top:6px}
 #fullScores {border-collapse:collapse;margin-top:12px;text-align:left;color:#dbe7fc}
 #fullScores caption {text-align:left;font-weight:600;color:var(--mint);padding-bottom:5px}
 #fullScores :is(th,td) {padding:6px 18px 6px 0;border-bottom:1px solid var(--border)}
@@ -154,7 +154,7 @@ footer {color:var(--muted);margin-top:23px}
   #fullScores td {font-size:.76rem}
   #fullScores em {display:block}
 }
-.comparison a {color:var(--blue)}
+#scoring a {color:var(--blue)}
 #lyrics.following {grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 0;line-height:1.5}
 #lyrics.following p {border:none;word-break:keep-all;overflow-wrap:anywhere}
 #lyrics.following .phrase {color:#f3f7ff}
@@ -164,8 +164,7 @@ footer {color:var(--muted);margin-top:23px}
 @media(max-width:1100px) {
   .tracks {grid-template-columns:repeat(6,minmax(0,1fr))}
   .tracks>button {grid-column:span 2}
-  .tracks>button:first-of-type:has(.scores) {grid-column:1/-1}
-  .tracks>button:first-of-type .scores {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tracks>button:has(.scores) {grid-column:span 2}
   .tracks>button:not(:has(.scores)) {grid-template-columns:auto 1fr;gap:3px 9px}
   .tracks>button:not(:has(.scores)) .range {grid-column:2}
   .tracks button {grid-template-columns:auto 1fr;padding:9px 13px;gap:3px 12px}
@@ -202,7 +201,8 @@ footer {color:var(--muted);margin-top:23px}
   .intro {font-size:.9rem}
   .tracks {grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 11px;gap:7px}
   .tracks>button,.tracks>button:has(.scores) {grid-column:span 1}
-  .tracks>button.extended {grid-column:1/-1}
+  .tracks>button:first-of-type:has(.scores),.tracks>button.extended {grid-column:1/-1}
+  .tracks>button:first-of-type .scores {grid-template-columns:repeat(2,minmax(0,1fr))}
   .tracks>button .scores span {font-size:.8rem}
   .tracks button {padding:7px 10px;gap:3px 8px;border-radius:11px}
   .tracks svg {width:23px;height:23px}
@@ -522,21 +522,112 @@ footer {color:var(--muted);margin-top:23px}
 }
 .tracks>button:has(.scores) {align-content:start}
 @media(min-width:1101px) {
-  .tracks>button:has(.scores) {grid-template-rows:repeat(5,auto) 1fr}
-  .tracks>button .scores {grid-row:6;align-self:end}
+  .tracks>button:has(.scores) {grid-template-rows:repeat(4,auto) 1fr}
+  .tracks>button .scores {grid-row:5;align-self:end}
 }
-.tracks .condition {grid-column:1/-1;color:var(--mint);font-size:.88rem}
 .tracks .runtime {grid-column:1/-1;color:#dbe7fc;font:550 .78rem var(--mono)}
-@media(max-width:1100px) and (min-width:706px) {
-  .tracks>button:first-of-type .scores {grid-template-columns:repeat(5,minmax(0,1fr))}
-  .tracks>button:first-of-type .scores span {display:grid}
+@media(min-width:991px) {
+  #recordings>button .scores span {display:flex}
+}
+@media(min-width:706px) and (max-width:990px) {
+  #recordings>button .scores span {display:grid}
 }
 @media(max-width:590px) {
   #fullScores {font-size:.73rem}
   #fullScores td {font-size:.71rem}
   #fullScores b {display:block}
+  #fullScores tbody tr:last-child th span {display:none}
+  #fullScores tbody tr:last-child th {text-transform:capitalize}
   #fullScores :is(td,th) {text-wrap:balance}
-  .choice:has(#audioOnly:not([hidden])) {display:grid;grid-template-columns:1fr 1fr}
+}
+.groups {display:flex;align-items:center;gap:4px;padding:4px;background:#0b111a;border:1px solid var(--border);border-radius:13px}
+.groups a {padding:8px 14px;border-radius:9px;font-size:.9rem;font-weight:560;color:#bcc9dc;text-decoration:none;white-space:nowrap}
+.groups a:hover {color:white;background:#202f42}
+.groups a[aria-current] {background:#1b3837;color:var(--mint)}
+#slakhComparison {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(570px,59%);gap:24px;align-items:center;
+  padding:14px 18px;margin:14px 0 12px;background:var(--panel);border:1px solid var(--border);border-radius:16px;
+}
+.study {font-size:.89rem;color:#c4cfe1;line-height:1.42}
+.studyTitle {display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;font-size:.83rem}
+.studyTitle strong {font-size:1rem;color:var(--mint)}
+.study h2 {margin:7px 0 9px;font-size:clamp(1.14rem,1.54vw,1.24rem);line-height:1.25;letter-spacing:-.02em;text-wrap:balance;color:#f6f9fe}
+.study b {color:#e8f1ff;font-weight:580}
+.study .cue {margin-top:10px}
+#slakhCue {display:inline;color:var(--mint);font:600 .92em var(--mono);text-decoration:underline;text-underline-offset:3px;min-height:0;padding-right:2px}
+#slakhScores {width:100%;border-collapse:collapse;table-layout:fixed;font-size:.83rem}
+#slakhScores :is(th,td) {text-align:center;padding:6px 3px;line-height:1.25}
+#slakhScores th {font-weight:500;color:#c9d5e7}
+#slakhScores th:first-child {width:27%;padding-left:0;text-align:left;text-wrap:balance}
+#slakhScores thead th:first-child {color:#b9c7dc;font-size:.79rem}
+#slakhScores tbody tr {border-top:1px solid var(--border)}
+#slakhScores td {color:#e4ecfa;font:500 .81rem/1.3 var(--mono);font-variant-numeric:tabular-nums}
+#slakhScores b {font-weight:630}
+#slakhScores em {color:#aabbd2;font-style:normal;font-weight:450}
+#slakhScores .selected {color:var(--mint);background:#193332}
+#slakhScores button {width:100%;font-size:.86rem;min-height:36px;background:#202b3b;border-color:#435066;color:#e8eef9;line-height:1.15}
+#slakhScores button:hover {border-color:#9bc2ec;color:white}
+#slakhScores button[aria-pressed=true] {color:var(--mint);border-color:#55c6ae;background:#1e413f}
+main:has(.slakhPlayer) {padding-top:clamp(14px,2.2svh,24px)}
+.slakhPlayer .transport {padding:9px 15px}
+.slakhPlayer .footline {padding-block:9px;gap:5px}
+.slakhPlayer .choice button {padding:0 12px}
+.slakhPlayer #editor {height:clamp(260px,calc(100svh - 594px),490px);min-height:calc(251px + var(--drum-space,0px))}
+@media(max-width:1100px) {
+  .groups a {padding:7px 10px;font-size:.85rem}
+  .slakhPlayer .choice button {padding:0 8px;font-size:.89rem}
+  .slakhPlayer .transport {padding:10px 12px;gap:9px}
+  #slakhComparison {padding:13px 15px;gap:14px}
+  #slakhScores td {font-size:.77rem}
+  #slakhScores th:first-child {width:25%}
+}
+@media(max-width:990px) {
+  .groups span {display:none}
+  #slakhComparison {grid-template-columns:1fr;gap:10px}
+  .study h2 {margin:5px 0}
+  .study .cue {margin-top:5px}
+  #slakhScores :is(th,td) {padding-block:4px}
+  .slakhPlayer .choice {flex-grow:1}
+  .slakhPlayer .choice button {flex:1 0 auto}
+  .slakhPlayer .readout {font-size:.9rem;margin-left:3px}
+  .slakhPlayer #time {font-size:1.08rem}
+  .slakhPlayer .choice svg {display:none}
+}
+@media(max-width:830px) {
+  .slakhPlayer .cluster {width:100%}
+  .slakhPlayer .readout {margin-left:auto}
+}
+@media(max-width:705px) {
+  .groups {width:100%;margin-top:12px;gap:3px}
+  .groups a {flex:1;padding:7px 3px;text-align:center;font-size:.84rem}
+  #slakhComparison {padding:12px;margin:10px 0}
+  .study {font-size:.83rem;line-height:1.4}
+  .studyTitle {font-size:.78rem}
+  .study h2 {font-size:1.1rem;text-wrap:pretty}
+  #slakhScores :is(th,td) {padding:4px 2px}
+  #slakhScores :is(th,thead th:first-child) {font-size:.76rem}
+  #slakhScores button {font-size:.81rem}
+  .slakhPlayer .choice button {padding:0 4px}
+  #fullScores {table-layout:fixed;width:100%}
+  #fullScores :is(th,td) {padding:5px 3px;overflow-wrap:anywhere}
+  #fullScores em {display:block}
+}
+@media(max-width:625px) {
+  #slakhScores em {display:block;font-size:.92em}
+  #slakhScores td {font-size:clamp(.75rem,3.5vw,.87rem)}
+  #slakhScores th:first-child {width:29%}
+  #slakhScores button {min-height:40px;line-height:1.1;padding:2px}
+  #slakhScores tbody tr:last-child td {font-size:.79rem}
+  .slakhPlayer .choice {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .slakhPlayer .choice button {grid-column:span 2;font-size:.87rem;min-height:35px}
+  .slakhPlayer .choice :is(button:first-child,#truth) {grid-column:span 3;grid-row:1}
+}
+@media(max-width:385px) {
+  #slakhComparison {padding:9px}
+  .groups a,#slakhScores button {font-size:.75rem}
+  #slakhScores :is(th,thead th:first-child) {font-size:.71rem}
+  #slakhScores tbody tr:last-child td {font-size:.72rem}
+  .slakhPlayer .choice button {font-size:.78rem}
 }
 </style>
 </head>
@@ -547,75 +638,75 @@ footer {color:var(--muted);margin-top:23px}
       <svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><path d="M3 18v6m7-13v20m7-27v34m7-23v12m7-18v24m7-16v8"/></svg>
       <h1>AMT test</h1>
     </div>
+    <nav class="groups" aria-label="Recordings and comparisons">
+      <a href="#MAESTRO_2013_14_R1_3" aria-controls="recordings">Recordings</a>
+      <a href="#Slakh_Track02098-dsp-only" aria-controls="slakhComparison">Slakh <span>· Listening and DSP</span></a>
+      <a href="#MulTTiPop_nJmBk-XXgAV" aria-controls="models">MulTTiPop <span>· Models</span></a>
+    </nav>
     <a class="download" id="download" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download MIDI</a>
   </header>
   <p class="intro">Compare the original audio with the prediction and, when available, the ground truth. Tap the waveform or piano roll to seek.</p>
-  <div class="tracks" role="group" aria-label="Choose a recording">
+  <div id="recordings" class="tracks" role="group" aria-label="Choose a recording">
     <p class="tolerance">50 ms onset tolerance <span>(100 ms in parentheses)</span></p>
-    <button aria-pressed="true" data-duration="112.8813125">
+    <button data-file="MAESTRO_2013_14_R1_3" aria-pressed="true" data-duration="112.8813125">
       <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="4" width="24" height="20" rx="3"/><path d="M8 16v8m6-8v8m6-8v8"/><path fill="currentColor" stroke="none" d="M6 4h4v12H6zm6 0h4v12h-4zm6 0h4v12h-4z"/></svg>
       <span><strong>MAESTRO</strong><small><span>Solo piano · </span>Astra Extra High</small></span>
       <span class="range">Full song · 1:52.88</span>
     </button>
-    <button aria-pressed="false" data-audio="Slakh_Track02098" data-condition="Audio + DSP" data-duration="78.6111875">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 6h24M2 14h24M2 22h24"/><path d="M6 6h6m5 8h6M9 22h9" stroke-width="5"/></svg>
-      <span><strong>Slakh</strong><small>Astra Extra High</small></span>
-      <b class="condition">Audio + DSP</b>
-      <span class="range">Full song · 1:18.61</span>
-    </button>
-    <button aria-pressed="false" data-audio="Slakh_Track02098" data-condition="Audio only" data-duration="78.6111875">
-      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 6h24M2 14h24M2 22h24"/><path d="M6 6h6m5 8h6M9 22h9" stroke-width="5"/></svg>
-      <span><strong>Slakh</strong><small>Astra Extra High</small></span>
-      <b class="condition">Audio only</b>
-      <span class="range">Full song · 1:18.61</span>
-    </button>
-    <button aria-pressed="false">
+    <button data-file="MulTTiPop_VMgJDdjWoqK" aria-pressed="false">
       <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="9" y="2" width="10" height="16" rx="5"/><path d="M5 12a9 9 0 0 0 18 0M14 21v5m-5 0h10M9 8h3m-3 4h3"/></svg>
       <span><strong>MulTTiPop</strong><small>Full mix with vocals</small></span>
       <span class="range">5.00–15.00 s</span>
     </button>
-    <button aria-pressed="false">
+    <button data-file="RWC-Pop_M02_05" aria-pressed="false">
       <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="19" cy="9" r="6.5"/><path d="m13 6 9 9M13 12 3 22l3 3 10-10M4 24l-2 2"/></svg>
       <span><strong>RWC-Pop</strong><small>Full mix with vocals</small></span>
       <span class="range">45.00–55.00 s</span>
     </button>
-    <button aria-pressed="false">
+    <button data-file="mw5VIEIvuMI" aria-pressed="false">
       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 5h15M4 11h9M4 17h5M20 21V10l5 2"/><ellipse cx="16" cy="21" rx="4" ry="3"/></svg>
       <span><strong>Speechless</strong><small>Synced lyrics</small></span>
       <span class="range">1:43–1:53</span>
     </button>
-    <button aria-pressed="false">
+    <button data-file="NHyb2IheqP0" aria-pressed="false">
       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 6h12M3 12h8M3 18h4M14 22V9l10-3v13"/><ellipse cx="11" cy="22" rx="3" ry="2.5"/><ellipse cx="21" cy="19" rx="3" ry="2.5"/></svg>
       <span><strong>K/DA Medley</strong><small>Synced lyrics</small></span>
       <span class="range">1:25.7–1:35.7</span>
     </button>
-    <button class="extended" aria-pressed="false" data-duration="94.5">
+    <button data-file="Km71Rr9K-Bw" class="extended" aria-pressed="false" data-duration="94.5">
       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 6h12M3 12h8M3 18h4M14 22V9l10-3v13"/><ellipse cx="11" cy="22" rx="3" ry="2.5"/><ellipse cx="21" cy="19" rx="3" ry="2.5"/></svg>
       <span><strong>Ditto · NewJeans</strong><small>Synced lyrics</small></span>
       <span class="range">0:00–1:34.5</span>
     </button>
+  </div>
+  <section id="slakhComparison" aria-labelledby="slakhQuestion" data-audio="Slakh_Track02098" data-duration="78.6111875" hidden>
+    <div class="study">
+      <p class="studyTitle"><strong>Slakh</strong> Track02098 · 78.61 s · Astra Extra High</p>
+      <h2 id="slakhQuestion">When Astra writes its own code to analyze the recording, what role does listening play?</h2>
+      <p>In <b>Audio only</b>, Astra listened to the mix. In <b>DSP only</b>, it saw only the numbers returned by its code. In <b>Audio + DSP</b>, it could also listen to the mix and a synthesized draft.</p>
+      <p class="cue"><button id="slakhCue" data-at="14.8" data-end="15.6" disabled title="Pause and go to 14.8 seconds">0:14.80–0:15.60</button> Both DSP runs matched all eight pitches and onsets. The reference splits them evenly between piano and guitar. <b>DSP only</b> put all eight on guitar. <b>Audio + DSP</b> swapped the parts.</p>
+    </div>
+    <table id="slakhScores" aria-label="Slakh transcription scores and elapsed time">
+      <thead>
+        <tr>
+          <th scope="col">Onset tolerance<br>50 ms <em>(100 ms)</em></th>
+          <th scope="col"><button data-file="Slakh_Track02098-audio-only" data-condition="Audio only" aria-pressed="false">Audio only</button></th>
+          <th scope="col"><button data-file="Slakh_Track02098-dsp-only" data-condition="DSP only" aria-pressed="false">DSP only</button></th>
+          <th scope="col"><button data-file="Slakh_Track02098" data-condition="Audio + DSP" aria-pressed="false">Audio + DSP</button></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <div class="tracks" id="models" hidden>
     <div class="comparison" role="group" aria-labelledby="compareTitle" data-audio="MulTTiPop_nJmBk-XXgAV" data-duration="60.19">
       <p id="compareTitle"><strong>MulTTiPop · 60.19 s</strong><small>Time from first audio analysis to final MIDI save</small><small class="tolerance">50 ms onset tolerance <span>(100 ms in parentheses)</span></small></p>
-      <button aria-pressed="false" data-model="Astra Ultra"><strong>Astra Ultra</strong><small>Vocal line · Flute</small></button>
-      <button aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
-      <button aria-pressed="false" data-model="Astra High"><strong>Astra High</strong><small>Vocal line · Voice Oohs</small></button>
-      <button aria-pressed="false" data-model="Astra Medium"><strong>Astra Medium</strong><small>Vocal line · Voice Oohs</small></button>
-      <button aria-pressed="false" data-model="Astra Low"><strong>Astra Low</strong><small>Vocal line · Voice Oohs</small></button>
+      <button data-file="MulTTiPop_nJmBk-XXgAV" aria-pressed="false" data-model="Astra Ultra"><strong>Astra Ultra</strong><small>Vocal line · Flute</small></button>
+      <button data-file="MulTTiPop_nJmBk-XXgAV-astra-extra-high" aria-pressed="false" data-model="Astra Extra High"><strong>Astra Extra High</strong><small>Vocal line · Voice Oohs</small></button>
+      <button data-file="MulTTiPop_nJmBk-XXgAV-astra-high" aria-pressed="false" data-model="Astra High"><strong>Astra High</strong><small>Vocal line · Voice Oohs</small></button>
+      <button data-file="MulTTiPop_nJmBk-XXgAV-astra-medium" aria-pressed="false" data-model="Astra Medium"><strong>Astra Medium</strong><small>Vocal line · Voice Oohs</small></button>
+      <button data-file="MulTTiPop_nJmBk-XXgAV-astra-low" aria-pressed="false" data-model="Astra Low"><strong>Astra Low</strong><small>Vocal line · Voice Oohs</small></button>
       <p id="referenceLimit"><a href="#MulTTiPop_nJmBk-XXgAV/notes/13">How do instrument labels and octaves affect the score at 0:13? ↓</a></p>
-      <details>
-        <summary>Scoring and full-song transcription times</summary>
-        <p>Each score compares the prediction and ground truth over the same audio. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both include drums and score them by onset alone.</p>
-        <p>Both Slakh runs used the same 78.61 s mix (Track02098, test). In Audio only, Astra could replay unmodified excerpts and had to commit to the notes before MIDI conversion. In Audio + DSP, it could also analyze the signal and listen to a synthesized draft.</p>
-        <table id="fullScores">
-          <caption>Full songs · Astra Extra High · 50 ms (100 ms)</caption>
-          <thead><tr><th scope="col">Metric</th><th scope="col">MAESTRO<br>558 · Train</th><th scope="col">Slakh<br>Audio + DSP</th><th scope="col">Slakh<br>Audio only</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <p>Multi onset F1 (no drums) matches pitch, onset and instrument group on non-drum notes. Note F1 scores those same notes without checking the instrument group. Drum F1 matches onsets within each drum group or exact drum pitch, depending on the dataset. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
-        <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
-        <p>On the 60.19-second MulTTiPop excerpt, Low has four parts and High has five. Ultra, Extra High and Medium each have six. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all five predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
-        <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes, all 690 High notes, all 1,006 Medium notes and all 729 Low notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
-      </details>
     </div>
   </div>
   <section class="player" aria-label="Listen and compare">
@@ -628,8 +719,9 @@ footer {color:var(--muted);margin-top:23px}
       </div>
       <div class="choice" role="group" aria-label="Playback source">
         <button aria-pressed="true" title="Original audio (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/></svg>Original</button>
-        <button id="prediction" aria-pressed="false" title="Predicted MIDI (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h6m2-5h5M8 8h5m3-4h5m-3 14h3" stroke-width="3"/></svg><span>Prediction</span></button>
         <button id="audioOnly" aria-pressed="false" hidden title="Audio-only MIDI">Audio only</button>
+        <button id="dspOnly" aria-pressed="false" hidden title="DSP-only MIDI">DSP only</button>
+        <button id="prediction" aria-pressed="false" title="Predicted MIDI (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h6m2-5h5M8 8h5m3-4h5m-3 14h3" stroke-width="3"/></svg><span>Prediction</span></button>
         <button id="truth" aria-pressed="false" title="Ground truth MIDI (G)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h7M3 18h7m3-3 3 3 5-7"/></svg>Ground truth</button>
       </div>
     </div>
@@ -738,6 +830,19 @@ footer {color:var(--muted);margin-top:23px}
     </section>
   </section>
   <footer>
+    <details id="scoring">
+      <summary>Scoring and full-song transcription times</summary>
+      <p>Each score compares the prediction and ground truth over the same audio. Multi onset F1 requires the same instrument group and pitch. The first score allows starts within 50 ms. The score in parentheses allows 100 ms. Multi onset-offset F1 also checks endings within 50 ms or 20% of the reference note’s duration, whichever is greater. Both include drums and score them by onset alone.</p>
+      <table id="fullScores">
+        <caption>Full songs · Astra Extra High · 50 ms (100 ms)</caption>
+        <thead><tr><th scope="col">Metric</th><th scope="col">MAESTRO<br>558 · Train</th><th scope="col">Slakh<br>Audio only</th><th scope="col">Slakh<br>DSP only</th><th scope="col">Slakh<br>Audio + DSP</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p>Multi onset F1 (no drums) matches pitch, onset and instrument group on non-drum notes. Note F1 scores those same notes without checking the instrument group. Drum F1 matches onsets within each drum group or exact drum pitch, depending on the dataset. N/A means neither MIDI has drums. Transcription time runs from the first audio analysis to the final MIDI save.</p>
+      <p>We used the YourMT3 presets for MAESTRO, Slakh, MulTTiPop and RWC-Pop Full. Slakh and MulTTiPop group GM drum pitches. RWC-Pop keeps individual drum pitches. We score vocal parts as Singing Voice regardless of their MIDI playback sounds.</p>
+      <p>On the 60.19-second MulTTiPop excerpt, Low has four parts and High has five. Ultra, Extra High and Medium each have six. The reference has 366 notes across a soloist and two backing parts. We mapped the Soloist and all five predicted vocal lines to Singing Voice for the <code>mt3_midi_plus</code> preset.</p>
+      <p>After rounding times to 10 ms and trimming overlaps, the evaluator counted 720 of Ultra’s 725 notes, all 829 Extra High notes, all 690 High notes, all 1,006 Medium notes and all 729 Low notes. Five pairs of Ultra’s string notes shared a pitch and start time. <a href="https://github.com/mimbres/music-transcription-demo/blob/main/evaluate.py">Evaluation code</a></p>
+    </details>
     <div class="credits">
       <span><a href="https://magenta.withgoogle.com/datasets/maestro">MAESTRO</a> · Hawthorne et al. (2019) · <span title="ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_14_R1_2013_wav--3.wav">Train 558 · 2013 · 14_R1_2013_wav--3</span> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></span>
       <span><a href="https://www.slakh.com/">Slakh2100</a> · Manilow et al. (2019) · Test Track02098 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
@@ -790,6 +895,19 @@ footer {color:var(--muted);margin-top:23px}
     "drum_onset_f_100ms": 0.7134268537074149,
     "multi_onset_f_no_drums": 0.03618421052631579,
     "multi_onset_f_no_drums_100ms": 0.03618421052631579
+  },
+  "Slakh_Track02098-dsp-only": {
+    "seconds": 692.714426,
+    "multi_onset_f": 0.7777146105741899,
+    "multi_f": 0.573052870949403,
+    "multi_onset_f_no_drums": 0.6825127334465195,
+    "instrument_agnostic_onset_f": 0.8913412563667232,
+    "drum_onset_f": 0.9707401032702238,
+    "multi_onset_f_100ms": 0.7777146105741899,
+    "multi_f_100ms": 0.573052870949403,
+    "multi_onset_f_no_drums_100ms": 0.6825127334465195,
+    "instrument_agnostic_onset_f_100ms": 0.8913412563667232,
+    "drum_onset_f_100ms": 0.9707401032702238
   },
   "MulTTiPop_VMgJDdjWoqK": {
     "multi_onset_f": 0.5467289719626168,
@@ -885,20 +1003,34 @@ footer {color:var(--muted);margin-top:23px}
 <script>
 'use strict';
 const $ = selector => document.querySelector(selector);
-const tracks = [...document.querySelectorAll('.tracks button')];
-const choices = [$('.choice button'), $('#prediction'), $('#truth'), $('#audioOnly')];
+const tracks = [...document.querySelectorAll('button[data-file]')];
+const choices = [...document.querySelectorAll('.choice button')];
 const editor = $('#editor'), canvas = $('canvas'), ctx = canvas.getContext('2d');
 const cursor = $('#cursor'), tip = $('#tip'), play = $('#play'), loop = $('#loop');
 const lyrics = $('#lyrics'), overviewCursor = $('#overviewCursor');
 const excerpt = $('.comparison').dataset.audio;
 const results = JSON.parse($('#results').textContent);
 const percent = value => (value*100).toFixed(2)+'%';
-const slakh = 'Slakh_Track02098', audioOnly = slakh+'-audio-only';
-const files = ['MAESTRO_2013_14_R1_3',slakh,audioOnly,'MulTTiPop_VMgJDdjWoqK','RWC-Pop_M02_05','mw5VIEIvuMI','NHyb2IheqP0','Km71Rr9K-Bw',excerpt,excerpt+'-astra-extra-high',excerpt+'-astra-high',excerpt+'-astra-medium',excerpt+'-astra-low'];
+const slakh = $('#slakhComparison').dataset.audio;
+const files = tracks.map(button=>button.dataset.file);
 const recording = i => tracks[i].closest('[data-audio]')?.dataset.audio ?? files[i];
+const slakhFiles = tracks.filter(b=>b.dataset.condition).map(b=>b.dataset.file);
+const predictionButtons = new Map([
+  [slakh, $('#prediction')], [slakh+'-audio-only', $('#audioOnly')], [slakh+'-dsp-only', $('#dspOnly')]
+]);
+function showGroup(i) {
+  const group=tracks[i].closest('#recordings, #slakhComparison, #models');
+  for(const link of document.querySelectorAll('.groups a')) {
+    const target=document.getElementById(link.getAttribute('aria-controls'));
+    target.hidden=target!==group;
+    if(target===group) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  $('.intro').hidden=group.id!=='recordings';
+}
 function elapsed(seconds) {
   const tenths=Math.round(seconds*10);
-  return Math.floor(tenths/600)+' min '+(tenths%600/10).toFixed(1)+' s';
+  return Math.floor(tenths/600)+'\u00a0min '+(tenths%600/10).toFixed(1)+'\u00a0s';
 }
 function metricPair(result,key) {
   if(result[key]===null) return '<b>N/A</b>';
@@ -911,15 +1043,22 @@ const metrics = [
   ['Note F1','instrument_agnostic_onset_f'],
   ['Drum F1','drum_onset_f']
 ];
-for(const [label,key] of [...metrics,['Transcription time','seconds']]) {
-  const row=$('#fullScores tbody').insertRow();
-  row.innerHTML='<th scope="row">'+label+'</th>';
-  for(const file of files.slice(0,3)) {
-    const score=results[file];
-    row.insertCell().innerHTML=key==='seconds'?elapsed(score.seconds):metricPair(score,key);
+function scoreTable(selector,columns) {
+  const body=$(selector+' tbody');
+  for(const [label,key] of [...metrics,['Transcription time','seconds']]) {
+    const row=body.insertRow();
+    const title=key==='seconds' ? '<span>Transcription </span>time' : label;
+    row.innerHTML='<th scope="row">'+title+'</th>';
+    for(const file of columns) {
+      const score=results[file], cell=row.insertCell();
+      cell.innerHTML=key==='seconds'?elapsed(score.seconds):metricPair(score,key);
+    }
   }
 }
+scoreTable('#slakhScores',slakhFiles);
+scoreTable('#fullScores',[files[0],...slakhFiles]);
 tracks.forEach((button,i)=>{
+  if(button.dataset.condition) return;
   const result=results[button.dataset.model || files[i]];
   if(!result) return;
   if(button.dataset.duration && result.seconds!==undefined) {
@@ -932,7 +1071,14 @@ tracks.forEach((button,i)=>{
   button.insertAdjacentHTML('beforeend',`<span class="scores">${scores.join('')}</span>`);
 });
 const pop = {0:'Vocal melody',1:'Bass',2:'Guitar',3:'Keys',4:'Backing vocals',5:'Strings',9:'Drums'};
-const instruments = [{0:'Piano'},{0:'Jazz guitar',1:'Piano · Chords and fills',2:'Piano · Arpeggios',3:'Fingered bass',9:'Drums'},null,pop,pop];
+const instruments = {
+  MAESTRO_2013_14_R1_3:{0:'Piano'},
+  [slakh]:{0:'Jazz guitar',1:'Piano · Chords and fills',2:'Piano · Arpeggios',3:'Fingered bass',9:'Drums'},
+  MulTTiPop_VMgJDdjWoqK:pop,'RWC-Pop_M02_05':pop
+};
+const referenceLeads = {
+  MAESTRO_2013_14_R1_3:0, [slakh]:4, MulTTiPop_VMgJDdjWoqK:1, 'RWC-Pop_M02_05':3, [excerpt]:2
+};
 const referenceParts = {
   MAESTRO_2013_14_R1_3:true,
   Slakh_Track02098:true,
@@ -962,7 +1108,7 @@ function noteColour(part) {
   if(data.base===slakh) {
     if(/bass/i.test(part)) return colours.Bass;
     if(/drum/i.test(part)) return colours.Drums;
-    if(/guitar/i.test(part)) return part==='Clean Electric Guitar' ? partColours[4] : colours.Guitar;
+    if(/guitar/i.test(part)) return /clean/i.test(part) ? partColours[4] : colours.Guitar;
     if(/piano/i.test(part)) {
       if(/arpeggios|electric piano/i.test(part)) return partColours[3];
       if(/electric grand/i.test(part)) return partColours[5];
@@ -983,8 +1129,8 @@ function noteColour(part) {
   return colours[part] ?? partColours[data.channels.find(c=>data.parts[c]===part)];
 }
 const drums = {
-  35:'Kick 2',36:'Kick',37:'Rim',38:'Snare',39:'Clap',41:'Low floor tom',42:'Hi-hat',43:'High floor tom',44:'Pedal hat',
-  45:'Low tom',46:'Open hat',47:'Mid tom',48:'Tom',49:'Crash',50:'High tom',51:'Ride',54:'Tamb.',57:'Crash 2',
+  35:'Kick 2',36:'Kick',37:'Rim',38:'Snare',39:'Clap',40:'E. snare',41:'Low floor tom',42:'Hi-hat',43:'High floor tom',44:'Pedal hat',
+  45:'Low tom',46:'Open hat',47:'Mid tom',48:'Tom',49:'Crash',50:'High tom',51:'Ride',54:'Tamb.',55:'Splash',57:'Crash 2',
   60:'Hi bongo',61:'Lo bongo',62:'Conga',64:'Lo conga',70:'Maracas'
 };
 const pitchName = p => ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'][p%12]+(Math.floor(p/12)-1);
@@ -1313,7 +1459,18 @@ loop.onclick=()=>{
   loop.setAttribute('aria-pressed',looping);
   if(active) start();
 };
-choices.forEach((b,i)=>b.onclick=()=>selectSource(i));
+const originalButton=$('.choice button');
+originalButton.onclick=()=>selectSource(0);
+$('#truth').onclick=()=>selectSource(2);
+for(const [name,button] of predictionButtons) {
+  button.onclick=()=>selectSource(1,clip?.base===slakh ? files.indexOf(name) : selected);
+}
+const slakhCue=$('#slakhCue');
+slakhCue.onclick=()=>{
+  if(data?.base!==slakh) return;
+  pauseAt(Number(slakhCue.dataset.at));
+  player.scrollIntoView({block:'nearest'});
+};
 function draw() {
   const {width:w,height:h}=canvas.getBoundingClientRect(), scale=window.devicePixelRatio || 1;
   canvas.width=Math.round(w*scale);
@@ -1324,8 +1481,9 @@ function draw() {
   const t=position(), extended=duration>pageSize;
   pageStart=pageAt(t);
   pageLength=pageStart===pageAt(duration)?duration-pageStart:pageSize;
-  const small=w<550, top=h<177 ? 21 : 30;
+  const small=w<550, top=h<177 ? 21 : data.base===slakh ? 25 : 30;
   waveformEnd=(small?100:119)-(extended?14:0);
+  if(data.base===slakh) waveformEnd=small?65:76;
   if(data.base===excerpt && h<300) waveformEnd=h<177?44:Math.round(h*.30);
   roll=waveformEnd+(extended?top:0);
   editor.style.setProperty('--roll-cursor',(waveformEnd+21)+'px');
@@ -1335,9 +1493,8 @@ function draw() {
   span=w-axis-(small&&!extended?14:23);
   const xAt=time=>axis+(time-pageStart)*span/pageLength;
   const fullX=time=>axis+time*span/duration;
-  const pitches=data.notes.filter(n=>n.channel!==9).flatMap(n=>n.path.map(pt=>pt.p));
-  const hi=Math.ceil(Math.max(...pitches))+3, lo=Math.floor(Math.min(...pitches))-3;
-  const drumHeight=percussion.length>3?(small?16:18):(small?19:22);
+  const {hi,lo}=data;
+  const drumHeight=data.base===slakh ? (small?15:16) : percussion.length>3?(small?16:18):(small?19:22);
   const keysEnd=h-percussion.length*drumHeight;
   const step=(keysEnd-roll)/(hi-lo+1);
   const yAt=p=>roll+(hi-p+.5)*step;
@@ -1429,9 +1586,10 @@ function draw() {
     ctx.strokeStyle='#65e6c3';
     ctx.strokeRect(start,top,end-start,waveformEnd-top);
   }
-  if(passage) {
-    const {at,end}=cueRange(passage);
-    const tone=passage.style.getPropertyValue('--tone');
+  const cue=data.base===slakh ? slakhCue : passage;
+  if(cue) {
+    const {at,end}=cueRange(cue);
+    const tone=cue.style.getPropertyValue('--tone') || '#65e6c3';
     rect(fullX(at),waveformEnd-5,fullX(end)-fullX(at),5,tone);
     const left=Math.max(axis,xAt(at)),right=Math.min(axis+span,xAt(end));
     if(right>left) {
@@ -1524,10 +1682,10 @@ editor.onclick=event=>{
 document.addEventListener('keydown',event=>{
   if(event.ctrlKey || event.altKey || event.metaKey) return;
   const key=event.key.toLowerCase();
-  if(key===' ' && (!event.target.closest('a, summary, button') || event.target.closest('#listening, .jumpList, #hearPiano'))) {
+  if(key===' ' && (!event.target.closest('a, summary, button') || event.target.closest('#listening, .jumpList, #hearPiano, #slakhCue'))) {
     event.preventDefault();
     if(!event.repeat) play.click();
-  } else if(key==='a' || key==='b') selectSource(key==='a'?0:files[selected]===audioOnly?3:1);
+  } else if(key==='a' || key==='b') selectSource(key==='a'?0:1);
   else if(key==='g' && !$('#truth').hidden) selectSource(2);
   else if(key==='l' && !event.repeat) loop.click();
   else if(event.target===editor) {
@@ -1541,7 +1699,7 @@ document.addEventListener('keydown',event=>{
 new ResizeObserver(draw).observe(editor);
 // Previously cached 10-second files use the same download names.
 function mediaURL(name) {
-  return files.slice(0,2).some(base=>name.startsWith(base)) ? name+'?full=1' : name;
+  return [files[0],slakh].some(base=>name.startsWith(base)) ? name+'?full=1' : name;
 }
 async function readFile(name) {
   const response=await fetch(mediaURL(name));
@@ -1584,17 +1742,35 @@ async function loadParts(version) {
   })().finally(()=>{version.loading=null;});
   return version.loading;
 }
+function rollRange(notes) {
+  const pitches=notes.filter(n=>n.channel!==9).flatMap(n=>n.path.map(pt=>pt.p));
+  const hi=Math.ceil(Math.max(...pitches))+3, lo=Math.floor(Math.min(...pitches))-3;
+  const percussion=[...new Set(notes.filter(n=>n.channel===9).map(n=>n.pitch))].sort((a,b)=>b-a);
+  return {hi,lo,percussion};
+}
+async function readMidi(name,seconds) {
+  return notesFromMidi(await readFile(name+'.mid'),seconds);
+}
+// Keep each pitch and drum at the same height when switching Slakh transcriptions.
+async function slakhRolls(seconds) {
+  const names=[...slakhFiles,slakh+'-gt'];
+  const midis=await Promise.all(names.map(name=>readMidi(name,seconds)));
+  const range=rollRange(midis.flatMap(midi=>midi.notes));
+  return new Map(names.map((name,i)=>[name,{...midis[i],...range}]));
+}
 async function readVersion(song,i,gt) {
   const name=gt ? song.base+'-gt' : files[i];
-  const [bytes,mix]=await Promise.all([readFile(name+'.mid'),gt ? null : wav(name+'-midi.wav')]);
-  const midi=notesFromMidi(bytes,song.duration);
-  const parts=gt ? (referenceParts[song.base]===true ? midi.parts : referenceParts[song.base]) : instruments[i] ?? midi.parts;
+  const [midi,mix]=await Promise.all([
+    song.rolls ? song.rolls.then(rolls=>rolls.get(name)) : readMidi(name,song.duration),
+    gt ? null : wav(name+'-midi.wav')
+  ]);
+  const parts=gt ? (referenceParts[song.base]===true ? midi.parts : referenceParts[song.base]) : instruments[name] ?? midi.parts;
   const channels=[...new Set(midi.notes.map(n=>n.channel))].sort((a,b)=>a-b);
-  const percussion=[...new Set(midi.notes.filter(n=>n.channel===9).map(n=>n.pitch))].sort((a,b)=>b-a);
-  const version={...midi,base:song.base,duration:song.duration,name,gt,channels,parts,percussion,mix,
+  if(!song.rolls) Object.assign(midi,rollRange(midi.notes));
+  const version={...midi,base:song.base,duration:song.duration,name,gt,channels,parts,mix,
     interactive:channels.length>1 && (gt || song.base===excerpt)};
   if(gt) await loadParts(version);
-  const lead=gt ? [0,4,4,1,3][i] ?? 2 : 0;
+  const lead=gt ? referenceLeads[song.base] : 0;
   const layer=n=>n.channel===lead ? 2 : parts[n.channel]==='Keys' && parts[2]==='Synth chords' ? 1 : 0;
   if(referenceParts[song.base]!==true || gt) version.notes.sort((a,b)=>layer(a)-layer(b));
   return version;
@@ -1631,8 +1807,15 @@ function syncLink() {
 }
 function reflectSelection(note='') {
   syncLink();
-  const activeChoice=source===1 && data.name===audioOnly ? 3 : source;
-  choices.forEach((b,i)=>b.setAttribute('aria-pressed',activeChoice===i));
+  const activeChoice=source===0 ? originalButton : source===2 ? $('#truth') :
+    predictionButtons.get(data.name) ?? $('#prediction');
+  choices.forEach(b=>b.setAttribute('aria-pressed',activeChoice===b));
+  if(data.base===slakh) {
+    const column=slakhFiles.indexOf(files[selected])+1;
+    for(const row of $('#slakhScores').rows) {
+      for(const cell of row.cells) cell.classList.toggle('selected',cell.cellIndex===column);
+    }
+  }
   $('#rollLabel').textContent=data.gt ? 'Ground truth MIDI' :
     data.base===slakh ? tracks[selected].dataset.condition+' · MIDI' :
     tracks[selected].dataset.model || 'Predicted MIDI';
@@ -1675,17 +1858,11 @@ async function selectPart(channel) {
   reflectSelection();
   if(startOnLoad) start();
 }
-function selectSource(i) {
-  if(!data || choices[i].hidden) return;
+function selectSource(i,version=selected) {
+  if(!data || (i===2 && !referenceParts[data.base])) return;
   activateAudio();
-  if(data.base===slakh && (i===1 || i===3)) {
-    const version=files.indexOf(i===3 ? audioOnly : slakh);
-    if(selected!==version || data.gt) return loadTrack(version,1);
-    i=1;
-  }
-  if(i && (i===2)!==data.gt) {
-    loadTrack(selected,i);
-    return;
+  if(i && ((i===2)!==data.gt || selected!==version)) {
+    return loadTrack(version,i);
   }
   request++;
   showPassage(null);
@@ -1700,9 +1877,20 @@ function matchPart(old,current) {
   if(!role) return null;
   return current.channels.find(c=>roles[current.name]?.[c]===role) ?? null;
 }
+function versionFor(session,i,gt) {
+  const key=gt ? 'gt' : files[i];
+  if(!session.versions.has(key)) {
+    session.versions.set(key,readVersion(session,i,gt).catch(error=>{
+      session.versions.delete(key);
+      throw error;
+    }));
+  }
+  return session.versions.get(key);
+}
 async function loadTrack(i,wanted,sentence=null) {
   const id=++request;
   const base=recording(i);
+  showGroup(i);
   const same=clip?.base===base && data;
   const gt=wanted===2 && !!referenceParts[base];
   audio??=new (window.AudioContext || window.webkitAudioContext)();
@@ -1714,8 +1902,9 @@ async function loadTrack(i,wanted,sentence=null) {
     pauseAt(0);
     data=null;
     solo=null;
-    duration=Number(tracks[i].closest('.comparison')?.dataset.duration || tracks[i].dataset.duration || 10);
+    duration=Number(tracks[i].closest('[data-duration]')?.dataset.duration || 10);
     clip={base,duration,versions:new Map(),originalReady:wav(base+'.wav')};
+    if(base===slakh) clip.rolls=slakhRolls(duration);
     editor.classList.toggle('extended',duration>pageSize);
     editor.setAttribute('aria-valuemax',duration);
     $('#length').textContent=duration.toFixed(2);
@@ -1725,7 +1914,9 @@ async function loadTrack(i,wanted,sentence=null) {
     legend.replaceChildren();
     $('#rollLabel').textContent=$('#count').textContent=partMessage.textContent='';
     $('#truth').hidden=$('#gtKey').hidden=!referenceParts[base];
-    $('#audioOnly').hidden=base!==slakh;
+    $('#audioOnly').hidden=$('#dspOnly').hidden=base!==slakh;
+    slakhCue.disabled=true;
+    player.classList.toggle('slakhPlayer',base===slakh);
     $('#prediction').title=base===slakh?'Audio + DSP MIDI':'Predicted MIDI (B)';
     $('#prediction span').textContent=base===slakh?'Audio + DSP':referenceParts[base]?'Prediction':'MIDI';
     $('#download').removeAttribute('href');
@@ -1737,15 +1928,8 @@ async function loadTrack(i,wanted,sentence=null) {
     partMessage.textContent=gt ? 'Loading ground truth…' : 'Loading prediction…';
   }
   const session=clip;
-  const key=gt ? 'gt' : files[i];
   try {
-    if(!session.versions.has(key)) {
-      session.versions.set(key,readVersion(session,i,gt).catch(error=>{
-        session.versions.delete(key);
-        throw error;
-      }));
-    }
-    const [original,version]=await Promise.all([session.originalReady,session.versions.get(key)]);
+    const [original,version]=await Promise.all([session.originalReady,versionFor(session,i,gt)]);
     if(id!==request) return;
     const role=sentence?.dataset.part;
     const mapped=sentence ? (role ? version.channels.find(c=>roles[version.name][c]===role) : null)
@@ -1768,6 +1952,7 @@ async function loadTrack(i,wanted,sentence=null) {
     data.active=null;
     tracks.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
     choices.forEach(b=>b.disabled=false);
+    slakhCue.disabled=base!==slakh;
     showLyrics(data.cues);
     editor.style.setProperty('--drum-space',Math.max(0,data.percussion.length-3)*17+'px');
     displayParts();
@@ -1775,6 +1960,12 @@ async function loadTrack(i,wanted,sentence=null) {
     play.disabled=$('#restart').disabled=cursor.hidden=false;
     overviewCursor.hidden=duration<=pageSize;
     reflectSelection(reset ? 'No matching solo. All parts selected.' : '');
+    // Warm the other MIDI mixes for instant switches without blocking first playback.
+    if(!same && base===slakh) {
+      for(const file of slakhFiles) {
+        versionFor(session,files.indexOf(file),false).catch(()=>{}); // Retried on selection.
+      }
+    }
     if(sentence) {
       const activePart=legend.querySelector('button[aria-pressed="true"]');
       if(activePart && legend.scrollWidth>legend.clientWidth) {
@@ -1798,13 +1989,17 @@ async function openLink() {
   const base=recording(i);
   const bassExample=location.hash.endsWith('/notes/13');
   const id=request+1;
-  await loadTrack(i,mode==='gt' && referenceParts[base] ? 2 : source ? 1 : 0);
+  await loadTrack(i,mode==='gt' && referenceParts[base] ? 2 : (base===slakh || source) ? 1 : 0);
   if(id===request && data && base===excerpt && mode==='notes') {
     await cueIssue(bassExample ? 2 : 0);
     if(passage) history.replaceState(null,'','#'+files[i]+(bassExample ? '/notes/13' : '/notes'));
   }
 }
 tracks.forEach((b,i)=>b.onclick=()=>{
+  if(b.dataset.condition && data?.base===slakh) {
+    selectSource(1,i);
+    return;
+  }
   if(data && i===selected && !data.gt) {
     request++;
     reflectSelection();
