@@ -1,39 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="454" viewBox="0 0 1000 454" role="img" aria-labelledby="title desc">
-  <title id="title">Astra’s tool calls during music transcription</title>
-  <desc id="desc">Astra generates either a tool call or its final answer. Python runs the code and returns the result to Astra, which can request another measurement. The code saves the MIDI before Astra sends its final answer.</desc>
-  <style>
-    text {font:21px Arial,sans-serif;fill:#315365;text-anchor:middle}
-    .label {font-weight:bold;font-size:25px;fill:#123947}
-    .model {font-weight:bold;font-size:28px;fill:white}
-    .call {fill:#edf6f4;stroke:#83b7ae;stroke-width:1.6}
-    .flow {fill:none;stroke:#45677b;stroke-width:3;stroke-linejoin:round}
-    .return {fill:none;stroke:#11716b;stroke-width:3.5;stroke-linejoin:round}
-  </style>
-  <rect width="1000" height="454" fill="white"/>
-  <path class="flow" d="M500 71V97 M500 129V146H299V172 M500 146H795V172 M299 245V264 M299 340V359"/>
-  <path fill="#45677b" d="M491 88h18l-9 13z M290 163h18l-9 13z M786 163h18l-9 13z M290 256h18l-9 13z M290 351h18l-9 13z"/>
-  <path class="return" d="M63 401H18V42H365"/>
-  <path fill="#11716b" d="M358 33v18l14-9z"/>
-  <rect x="372" y="13" width="256" height="58" rx="10" fill="#153c4c"/>
-  <text class="model" x="500" y="51">Astra</text>
-  <text class="label" x="500" y="122">Generate output</text>
-  <rect class="call" x="63" y="176" width="472" height="69" rx="9"/>
-  <text class="label" x="299" y="204">Tool call</text>
-  <text x="299" y="231">Send code to Python</text>
-  <rect class="call" x="63" y="269" width="472" height="71" rx="9"/>
-  <text class="label" x="299" y="297">Execution</text>
-  <text x="299" y="325">Measure the signal or write MIDI</text>
-  <rect class="call" x="63" y="364" width="472" height="74" rx="9"/>
-  <text class="label" x="299" y="394">Tool result</text>
-  <text x="299" y="423">Return measurements or confirm the save</text>
-  <rect x="596" y="176" width="398" height="69" rx="9" fill="#eff3f7" stroke="#a4b8c7" stroke-width="1.6"/>
-  <text class="label" x="795" y="204">Final answer</text>
-  <text x="795" y="231">Report the saved transcription</text>
-  <path d="M596 288H994" stroke="#b0c8c7" stroke-width="2"/>
-  <g style="font-style:italic">
-    <text x="795" y="325" style="font-weight:bold;fill:#146865">Example from Slakh</text>
-    <text x="795" y="359">A peak persists near 311 Hz.</text>
-    <text x="795" y="389">Astra calls Python again to test</text>
-    <text x="795" y="419">for a second attack.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 -10 1120 560" role="img" aria-labelledby="title desc">
+  <title id="title">How an agent transcribes a recording with Python</title>
+  <desc id="desc">A prompt goes to the agent. Python reads the audio. A dashed route also carries audio to the agent when listening is enabled. The agent calls Python and gets results back. Python saves the MIDI file and confirms the save before the agent replies.</desc>
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#f1fbfb"/><stop offset="1" stop-color="#91d5ce"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".45" y2="1">
+      <stop stop-color="#315777"/><stop offset="1" stop-color="#112c43"/>
+    </linearGradient>
+    <linearGradient id="audio" x2="1" y2="0">
+      <stop stop-color="#23527f"/><stop offset=".54" stop-color="#16879a"/><stop offset="1" stop-color="#24aa8d"/>
+    </linearGradient>
+    <style>
+      text{font:600 28px Arial,sans-serif;fill:#15384d;text-anchor:middle}
+      .call{fill:#315e8a;font-size:24px}
+      .result{fill:#097a71;font-size:24px}
+      .arrows{stroke:#577086;stroke-width:4;stroke-linecap:round;fill:none}
+      .handset{fill:#f2a253;stroke:#873f21;stroke-width:3}
+    </style>
+  </defs>
+  <rect y="-10" width="1120" height="560" fill="white"/>
+  <g class="arrows">
+    <path d="M273 86H444 M676 86H847 M273 417H438 M682 417H847"/>
+    <path d="M131 351V299M164 251C284 251 301 131 451 131" stroke="#997139" stroke-dasharray="8 10"/>
+    <path d="M478 153C360 208 343 330 437 379" stroke="#315e8a" stroke-width="5"/>
+    <path d="M676 382C779 336 756 206 660 160" stroke="#097a71" stroke-width="5"/>
+  </g>
+  <path fill="#577086" d="M437 76l19 10-19 10zM840 76l19 10-19 10zM432 407l19 10-19 10zM840 407l19 10-19 10z"/>
+  <path fill="#997139" d="M443 121l19 10-19 10z"/>
+  <path fill="#315e8a" d="M427 363l22 22-30-3z"/>
+  <path fill="#097a71" d="M668 176l-21-22 30 3z"/>
+  <g aria-label="Prompt">
+    <path fill="#cedfe8" d="M13 56q0-24 24-24h189q24 0 24 24v57q0 23-24 23H78l-32 21v-21h-9q-24 0-24-23z"/>
+    <path fill="#eef5fa" stroke="#7398af" stroke-width="2.5" d="M13 49q0-24 24-24h189q24 0 24 24v57q0 23-24 23H78l-32 21v-21h-9q-24 0-24-23z"/>
+    <text x="131" y="71" style="font-size:25px;font-weight:400">Transcribe this</text>
+    <text x="131" y="101" style="font-size:25px;font-weight:400">recording.</text>
+    <text x="131" y="191">Prompt</text>
+  </g>
+  <g aria-label="🤖 Agent" transform="translate(560 0)">
+    <path d="M0 18V51" stroke="#1c465b" stroke-width="7"/>
+    <circle cy="15" r="12" class="handset"/>
+    <circle cx="-3" cy="11" r="4" fill="#fff0ce"/>
+    <rect x="-92" y="75" width="184" height="46" class="handset" rx="13"/>
+    <rect x="-77" y="42" width="154" height="111" rx="34" fill="#2a8f92" stroke="#15384d" stroke-width="4"/>
+    <rect x="-77" y="38" width="154" height="108" rx="34" fill="url(#shell)" stroke="#15384d" stroke-width="4"/>
+    <rect x="-61" y="55" width="122" height="76" rx="24" fill="url(#glass)"/>
+    <path d="M-27 82v13 M27 82v13" stroke="#87f7dc" stroke-width="13" stroke-linecap="round"/>
+    <path d="M-10 107q10 10 20 0" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M-47 103h8m78 0h8" stroke="#f1ac85" stroke-width="5" stroke-linecap="round"/>
+    <text y="191" style="font-size:32px">Agent</text>
+  </g>
+  <g aria-label="Final answer">
+    <path d="M891 52Q891 29 915 29H1055Q1079 29 1079 52V109Q1079 132 1055 132H1040V154L1006 132H915Q891 132 891 109Z" fill="#e7f6f1" stroke="#58a298" stroke-width="2.5"/>
+    <path d="M918 59h102m-102 22h74m-74 22h94" stroke="#4a8e88" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="1059" cy="100" r="37" fill="#08776d" stroke="white" stroke-width="5"/>
+    <path d="M1044 100l10 10 20-22" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="989" y="191">Final answer</text>
+  </g>
+  <g aria-label="Direct listening when enabled">
+    <path d="M105 274V258a26 26 0 0 1 52 0v16" stroke="#98703c" stroke-width="6" fill="none"/>
+    <rect x="99" y="255" width="17" height="29" rx="7" fill="#d68a35"/>
+    <rect x="146" y="255" width="17" height="29" rx="7" fill="#d68a35"/>
+    <text x="252" y="288" style="font-size:21px;fill:#875921">Listening</text>
+    <text x="252" y="314" style="font-size:21px;font-weight:400;fill:#875921">when enabled</text>
+  </g>
+  <g aria-label="Tool call">
+    <path d="M456 238l-17 15 17 15m42-30 17 15-17 15m-14-39-14 48" fill="none" stroke="#315e8a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    <text class="call" x="477" y="312">Tool call</text>
+  </g>
+  <g aria-label="Tool result">
+    <path d="M602 268l21-29 21 19 24-30" stroke="#097a71" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <g fill="#097a71"><circle cx="602" cy="268" r="6"/><circle cx="623" cy="239" r="6"/><circle cx="644" cy="258" r="6"/><circle cx="668" cy="228" r="6"/></g>
+    <text class="result" x="635" y="312">Tool result</text>
+  </g>
+  <g aria-label="Audio">
+    <path d="M10 378v78 M16.25 373v88 M22.5 378v78 M28.75 378v78 M35 381v72 M41.25 383v68 M47.5 382v70 M53.75 388v58 M60 385v64 M66.25 387v60 M72.5 389v56 M78.75 390v54 M85 399v36 M91.25 371v92 M97.5 373v88 M103.75 387v60 M110 381v72 M116.25 388v58 M122.5 389v56 M128.75 392v50 M135 388v58 M141.25 389v56 M147.5 393v48 M153.75 392v50 M160 397v40 M166.25 396v42 M172.5 390v54 M178.75 391v52 M185 394v46 M191.25 397v40 M197.5 395v44 M203.75 395v44 M210 400v34 M216.25 395v44 M222.5 395v44 M228.75 397v40 M235 398v38 M241.25 398v38 M247.5 405v24" stroke="url(#audio)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <text x="131" y="529">Audio</text>
+  </g>
+  <g aria-label="Python executes the code">
+    <rect x="463" y="347" width="194" height="139" rx="17" fill="url(#glass)"/>
+    <path d="M463 378H657" stroke="#6889a1" stroke-width="2"/>
+    <circle cx="482" cy="363" r="5" fill="#ff987d"/><circle cx="499" cy="363" r="5" fill="#ffd17f"/><circle cx="516" cy="363" r="5" fill="#6adacb"/>
+    <path d="M483 398l10 9-10 9" fill="none" stroke="#92ecdd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M508 407h37m32 0h34m-84 24h56m-75 24h31" stroke="#d9eaf1" stroke-width="6" stroke-linecap="round"/>
+    <path d="M558 407h6m32 24h20m-63 24h29" stroke="#ffbd80" stroke-width="6" stroke-linecap="round"/>
+    <text x="560" y="529">Python</text>
+  </g>
+  <g aria-label="MIDI file">
+    <path d="M900 486q-13 0-13-13V355q0-13 13-13h148l43 42v89q0 13-13 13z" stroke="#7896a6" stroke-width="2.5" fill="#f1f6fa"/>
+    <path d="M1048 343v29q0 12 13 12h29" fill="#c3dce3" stroke="#7896a6" stroke-width="2.5"/>
+    <rect x="901" y="388" width="22" height="81" fill="white" stroke="#7995a5" stroke-width="2"/>
+    <path d="M901 395h14m-14 13h14m-14 19h14m-14 13h14m-14 13h14" stroke="#294e63" stroke-width="6"/>
+    <path d="M929 388h149m-149 20h149m-149 20h149m-149 20h149m-149 20h149M952 388v81m23-81v81m23-81v81m23-81v81m23-81v81m23-81v81" fill="none" stroke="#cddce4" stroke-width="1.5"/>
+    <g fill="#147778">
+      <rect x="931.0" y="392" width="40.2" height="6.5" rx="2"/>
+      <rect x="931.0" y="457" width="83.9" height="6.5" rx="2"/>
+      <rect x="977.0" y="392" width="19.5" height="6.5" rx="2"/>
+      <rect x="977.0" y="424.5" width="55.2" height="6.5" rx="2"/>
+      <rect x="977.0" y="444" width="84.0" height="6.5" rx="2"/>
+      <rect x="1000.0" y="411.5" width="19.5" height="6.5" rx="2"/>
+      <rect x="1023.0" y="392" width="41.4" height="6.5" rx="2"/>
+      <rect x="1023.0" y="457" width="51.8" height="6.5" rx="2"/>
+    </g>
+    <text x="989" y="529">MIDI</text>
   </g>
 </svg>

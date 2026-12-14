@@ -4,15 +4,15 @@
 
 ## How the agent works
 
-Astra can listen to a passage through its audio input. It can also write code to measure the waveform. We could enable either capability independently. In the Slakh run with digital signal processing (DSP) alone, Python read the waveform and Astra saw only the numbers Python returned.
+The same recording can reach the agent in two ways. It can hear the music directly or ask Python to measure the signal. Each tool call runs code written by the agent. The result helps it decide which notes to keep and what to test next.
 
-![Astra generates a tool call or a final answer. Python executes the code and returns its result to Astra, which can call Python again.](AMT-agent.svg)
+![A prompt goes to the robot labeled Agent. Python reads the audio and returns measurements to the agent. A dashed arrow shows the optional listening path. Python writes the MIDI file and the agent reports the result.](AMT-agent.svg)
 
-*Figure 1. The agent loop in the Slakh DSP-only run. Each result goes back to Astra. Python saves the MIDI during a tool call, before the model sends its final answer.*
+*Figure 1. With digital signal processing (DSP) alone, the listening path is disabled. The agent receives numbers from Python. After Python confirms the MIDI save, the agent sends its final answer.*
 
-Consider a tone that lasts through two beats. A frequency measurement tells Astra that the pitch is present on both beats. Has the player struck the note again? Astra can write a second test to compare the beginnings of the two beats. Its next call depends on what the first one revealed.
+Suppose a pitch appears on two successive beats. Did the player strike the note twice or let it ring? On Slakh, the agent wrote a second test to compare the phases of four harmonics at each possible attack.
 
-This cycle of actions and observations is familiar from [ReAct](https://arxiv.org/abs/2210.03629). In music transcription it leaves an important question open. How much of the result depends on giving the model measurements, and how much depends on letting it design its own tests?
+The agent can repeat this cycle of actions and observations, as in [ReAct](https://arxiv.org/abs/2210.03629). Would the same model have chosen the same notes if it could request measurements only from a fixed set of routines?
 
 ---
 
